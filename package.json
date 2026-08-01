@@ -1,0 +1,42 @@
+{
+  "name": "sambethelpos",
+  "version": "3.0.0-supabase-full",
+  "description": "Sambethel multi-location POS rebuilt on Supabase PostgreSQL with complete operational modules",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "supabase:check": "node scripts/checkSupabaseConnection.js",
+    "supabase:bootstrap": "node scripts/bootstrapFreshDatabase.js",
+    "supabase:status": "node scripts/checkFreshDatabase.js",
+    "supabase:network": "node scripts/checkSupabaseNetwork.js",
+    "supabase:phase2:validate": "node scripts/validateSupabasePhase2.js",
+    "supabase:full:validate": "node scripts/validateSupabaseFull.js",
+    "supabase:import-progress:validate": "node scripts/validateImportProgress.js",
+    "supabase:phase1:validate": "node scripts/validatePhase1Security.js",
+    "supabase:phase2-reliability:validate": "node scripts/validatePhase2Reliability.js",
+    "worker:imports": "node workers/productImportWorker.js",
+    "security:password-policy:validate": "node scripts/validateSixCharacterPasswordPolicy.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.109.0",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "jszip": "^3.10.1",
+    "multer": "^2.0.2",
+    "nodemon": "^3.1.14",
+    "pdfkit": "^0.17.2",
+    "socket.io": "^4.8.1"
+  }
+}

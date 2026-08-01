@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Staff Chat | Sambethel Superstore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/accounting.css"><link rel="stylesheet" href="/notifications.css">
+<link rel="stylesheet" href="/chat.css">
+<script src="/socket.io/socket.io.js" defer></script><script src="/notifications.js" defer></script>
+<script src="/accounting-common.js" defer></script><script src="/chat.js" defer></script></head>
+<body class="accounting-page"><div class="dashboard-shell">
+
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group " id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group " data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group is-open" >
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link is-active" href="/chat" aria-current="page">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+<main class="main-content"><header class="topbar"><div class="topbar__left">
+<button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div><p class="eyebrow">Communication</p><h1>Staff chat</h1></div></div>
+<div class="topbar__actions"><div class="location-chip"><span class="location-chip__dot"></span><span id="page-location-label">Secure administration</span></div></div></header>
+<section class="chat-page">
+<div class="chat-layout">
+<aside class="chat-conversations">
+<div class="chat-conversations__head"><div><p class="eyebrow">Conversations</p><h2>Team communication</h2></div><button class="chat-icon-button" id="refresh-chat" type="button" title="Refresh">↻</button></div>
+<button class="accounting-button primary chat-broadcast-button" id="new-announcement-button" data-broadcast-control hidden type="button">Send centre-screen announcement</button>
+<label class="chat-search"><span>Find a colleague</span><input id="chat-user-search" type="search" placeholder="Search active users"></label>
+<div class="chat-channel-section"><h3>Company</h3><button class="chat-channel active" type="button" data-chat-scope="general" data-chat-target=""><span class="chat-channel-icon">SB</span><span><strong>Company general</strong><small>All active users</small></span></button></div>
+<div class="chat-channel-section"><h3>Locations</h3><div id="chat-location-channels"></div></div>
+<div class="chat-channel-section"><h3>Direct messages</h3><div id="chat-direct-channels"></div></div>
+</aside>
+
+<section class="chat-conversation">
+<header class="chat-conversation__head"><div><p class="eyebrow" id="chat-active-kicker">Company</p><h2 id="chat-active-title">Company general</h2><p id="chat-active-description">Messages visible to all active users.</p></div><span class="chat-live-status"><i></i> Live</span></header>
+<div class="chat-messages" id="chat-messages"><div class="chat-empty">Loading conversation…</div></div>
+<form class="chat-composer" id="chat-composer"><textarea id="chat-message-input" rows="2" maxlength="4000" placeholder="Write a message…"></textarea><div class="chat-composer__foot"><small>Press Enter to send. Use Shift + Enter for a new line.</small><button class="accounting-button primary" type="submit">Send message</button></div></form>
+</section>
+</div>
+</section></main></div>
+
+<div class="accounting-modal" id="announcement-form-modal" hidden><form class="accounting-modal__card narrow" id="announcement-form">
+<div class="accounting-modal__header"><div><p class="eyebrow">Immediate management communication</p><h2>Send centre-screen announcement</h2></div><button class="accounting-close" type="button" data-close-modal="announcement-form-modal">×</button></div>
+<div class="accounting-modal__body"><p class="chat-announcement-note">The message will be stored and will pop up immediately in the centre of the recipient's screen on every authenticated page. In this system, the MD is represented by the <strong>Director</strong> role.</p>
+<div class="accounting-form-grid">
+<label class="accounting-field"><span>Title</span><input id="announcement-title" required maxlength="140" value="Management announcement"></label>
+<label class="accounting-field"><span>Priority</span><select id="announcement-priority"><option value="normal">Normal</option><option value="important" selected>Important</option><option value="urgent">Urgent</option></select></label>
+<label class="accounting-field"><span>Send to</span><select id="announcement-target-type"><option value="all">All active users</option><option value="location">A location</option><option value="role">A role</option><option value="user">An individual user</option></select></label>
+<label class="accounting-field" id="announcement-location-field" hidden><span>Location</span><select id="announcement-location"></select></label>
+<label class="accounting-field" id="announcement-role-field" hidden><span>Role</span><select id="announcement-role"></select></label>
+<label class="accounting-field" id="announcement-user-field" hidden><span>User</span><select id="announcement-user"></select></label>
+<label class="accounting-field span-3"><span>Message</span><textarea id="announcement-body" required maxlength="4000" placeholder="Write the announcement to display immediately…"></textarea></label>
+</div></div>
+<div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="announcement-form-modal">Cancel</button><button class="accounting-button primary" type="submit">Send announcement now</button></div></form></div>
+<div class="accounting-toast" id="accounting-toast" hidden></div></body></html>

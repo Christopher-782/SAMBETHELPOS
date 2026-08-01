@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sambethel Superstore sales history and receipt management"
+    />
+    <title>Sales History | Sambethel Superstore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <link rel="stylesheet" href="/sales-history.css" />
+    <script src="/sales-history.js" defer></script>
+    <link rel="stylesheet" href="/notifications.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/notifications.js" defer></script>
+</head>
+  <body>
+    <div class="dashboard-shell">
+      
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group is-open" >
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link is-active" href="/sales-history" aria-current="page">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group " id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group " data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button
+              class="icon-button mobile-menu-button"
+              id="open-sidebar"
+              type="button"
+              aria-label="Open navigation"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+            <div>
+              <p class="eyebrow">Sales</p>
+              <h1>Sales history</h1>
+            </div>
+          </div>
+
+          <div class="topbar__actions">
+            <div class="location-chip" title="Current sales scope">
+              <span class="location-chip__dot" aria-hidden="true"></span>
+              <span id="active-location-label">Loading locations…</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="sales-history-content">
+          <div class="sales-page-heading">
+            <div>
+              <p class="eyebrow" id="current-date"></p>
+              <h2>Transaction records</h2>
+              <p>
+                Search, review and reprint committed Sambethel sales receipts.
+              </p>
+            </div>
+            <div class="sales-page-actions">
+              <a class="history-button history-button--secondary" href="/pos">
+                New sale
+              </a>
+              <button
+                class="history-button history-button--primary"
+                id="refresh-sales"
+                type="button"
+              >
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="history-alert"
+            id="sales-error"
+            role="alert"
+            hidden
+          ></div>
+
+          <section class="history-summary-grid" aria-label="Filtered sales summary">
+            <article class="history-summary-card history-summary-card--sales">
+              <span id="summary-period-label">Total sales for today</span>
+              <strong id="summary-total-sales">₦0.00</strong>
+              <small id="summary-completed-count">0 completed transactions</small>
+              <small class="history-summary-period" id="summary-period-range">
+                Loading period…
+              </small>
+            </article>
+            <article class="history-summary-card">
+              <span>Transactions</span>
+              <strong id="summary-transactions">0</strong>
+              <small>Matching the active filters</small>
+            </article>
+            <article class="history-summary-card">
+              <span>Voided</span>
+              <strong id="summary-voided">0</strong>
+              <small>Auditable cancelled sales</small>
+            </article>
+            <article class="history-summary-card">
+              <span>Discounts</span>
+              <strong id="summary-discounts">₦0.00</strong>
+              <small>Discount on completed sales</small>
+            </article>
+          </section>
+
+          <section class="history-panel history-filter-panel">
+            <div class="history-panel-heading">
+              <div>
+                <h3>Filter sales</h3>
+                <p>Results update automatically when a filter changes.</p>
+              </div>
+              <button
+                class="history-text-button"
+                id="reset-filters"
+                type="button"
+              >
+                Reset filters
+              </button>
+            </div>
+
+            <form id="sales-filter-form" class="history-filter-grid">
+              <label class="history-field history-field--search">
+                <span>Search</span>
+                <input
+                  id="sales-search"
+                  name="q"
+                  type="search"
+                  placeholder="Receipt number, customer, phone or reference"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="history-field">
+                <span>Sales period</span>
+                <select id="period-filter" name="period">
+                  <option value="day" selected>Day</option>
+                  <option value="month">Month</option>
+                  <option value="year">Year</option>
+                  <option value="custom">Custom dates</option>
+                  <option value="all">All time</option>
+                </select>
+              </label>
+
+              <label class="history-field" id="period-day-field">
+                <span>Select day</span>
+                <input id="period-day" name="day" type="date" />
+              </label>
+
+              <label class="history-field" id="period-month-field" hidden>
+                <span>Select month</span>
+                <input id="period-month" name="month" type="month" />
+              </label>
+
+              <label class="history-field" id="period-year-field" hidden>
+                <span>Select year</span>
+                <input
+                  id="period-year"
+                  name="year"
+                  type="number"
+                  min="2000"
+                  max="2100"
+                  step="1"
+                  inputmode="numeric"
+                />
+              </label>
+
+              <label
+                class="history-field"
+                id="custom-date-from-field"
+                hidden
+              >
+                <span>From</span>
+                <input id="date-from" name="dateFrom" type="date" />
+              </label>
+
+              <label
+                class="history-field"
+                id="custom-date-to-field"
+                hidden
+              >
+                <span>To</span>
+                <input id="date-to" name="dateTo" type="date" />
+              </label>
+
+              <label class="history-field">
+                <span>Location</span>
+                <select id="location-filter" name="locationId">
+                  <option value="">Loading locations…</option>
+                </select>
+              </label>
+
+              <label class="history-field">
+                <span>Cashier</span>
+                <select id="cashier-filter" name="cashierId">
+                  <option value="">All cashiers</option>
+                </select>
+              </label>
+
+              <label class="history-field">
+                <span>Payment</span>
+                <select id="payment-filter" name="paymentMethod">
+                  <option value="">All payment methods</option>
+                </select>
+              </label>
+
+              <label class="history-field">
+                <span>Status</span>
+                <select id="status-filter" name="status">
+                  <option value="">All statuses</option>
+                </select>
+              </label>
+
+              <label class="history-field history-field--limit">
+                <span>Rows</span>
+                <select id="page-size" aria-label="Rows per page">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="all">View all</option>
+                </select>
+              </label>
+
+              <button class="history-button history-button--primary history-apply-button" type="submit">
+                Apply filters
+              </button>
+            </form>
+          </section>
+
+          <section class="history-panel history-table-panel">
+            <div class="history-panel-heading">
+              <div>
+                <h3>Sales records</h3>
+                <p id="sales-result-label">Loading sales…</p>
+              </div>
+            </div>
+
+            <div class="history-table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th
+                      class="history-actions-heading"
+                      scope="col"
+                      id="sales-actions-heading"
+                      hidden
+                    >
+                      Actions
+                    </th>
+                    <th scope="col">Receipt</th>
+                    <th scope="col">Date and time</th>
+                    <th scope="col">Location</th>
+                    <th scope="col">Cashier</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="history-money-cell">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-table-body"></tbody>
+              </table>
+
+              <div class="history-loading" id="sales-loading">
+                <span class="spinner"></span>
+                Loading sales history…
+              </div>
+
+              <div class="history-empty" id="sales-empty" hidden>
+                <strong>No sales found</strong>
+                <span>Change the active filters or complete a new sale.</span>
+              </div>
+            </div>
+
+            <div class="history-pagination" id="sales-pagination">
+              <p id="pagination-label" aria-live="polite">Page 1 of 1</p>
+              <div>
+                <button
+                  class="history-page-button history-page-button--view-all"
+                  id="view-all-page"
+                  type="button"
+                >
+                  View all
+                </button>
+                <button
+                  class="history-page-button"
+                  id="previous-page"
+                  type="button"
+                  disabled
+                >
+                  Previous
+                </button>
+                <button
+                  class="history-page-button"
+                  id="next-page"
+                  type="button"
+                  disabled
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="history-modal hidden" id="sale-modal" role="dialog" aria-modal="true" aria-labelledby="sale-modal-title">
+      <div class="history-modal-backdrop" data-close-sale-modal></div>
+      <section class="history-modal-card history-sale-modal-card">
+        <header class="history-modal-header">
+          <div>
+            <p class="eyebrow">Sale details</p>
+            <h2 id="sale-modal-title">Receipt</h2>
+          </div>
+          <button class="history-modal-close" type="button" data-close-sale-modal aria-label="Close sale details">×</button>
+        </header>
+
+        <div class="history-modal-body" id="sale-modal-body">
+          <div class="history-modal-loading">
+            <span class="spinner"></span>
+            Loading receipt…
+          </div>
+        </div>
+
+        <footer class="history-modal-footer">
+          <button class="history-button history-button--secondary" id="edit-sale-button" type="button" hidden>
+            Edit sale
+          </button>
+          <button class="history-button history-button--danger" id="void-sale-button" type="button" hidden>
+            Void sale
+          </button>
+          <div class="history-modal-footer-spacer"></div>
+          <button class="history-button history-button--secondary" type="button" data-close-sale-modal>
+            Close
+          </button>
+          <button class="history-button history-button--primary" id="print-sale-button" type="button" disabled>
+            Print receipt
+          </button>
+        </footer>
+      </section>
+    </div>
+
+
+    <div
+      class="history-modal hidden"
+      id="edit-sale-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-sale-modal-title"
+    >
+      <div class="history-modal-backdrop" data-close-edit-modal></div>
+      <section class="history-modal-card history-edit-modal-card">
+        <header class="history-modal-header">
+          <div>
+            <p class="eyebrow">Authorised correction</p>
+            <h2 id="edit-sale-modal-title">Edit sale details</h2>
+          </div>
+          <button
+            class="history-modal-close"
+            type="button"
+            data-close-edit-modal
+            aria-label="Close sale edit form"
+          >
+            ×
+          </button>
+        </header>
+
+        <form id="edit-sale-form">
+          <div class="history-modal-body">
+            <div class="history-edit-notice">
+              Product lines, quantities, prices, discounts, totals, cashier,
+              location and transaction date cannot be changed. All permitted
+              corrections are recorded in the sale audit history.
+            </div>
+
+            <div class="history-edit-grid">
+              <label class="history-field">
+                <span>Customer name</span>
+                <input
+                  id="edit-customer-name"
+                  type="text"
+                  maxlength="150"
+                  placeholder="Walk-in customer"
+                />
+              </label>
+
+              <label class="history-field">
+                <span>Customer phone</span>
+                <input
+                  id="edit-customer-phone"
+                  type="tel"
+                  maxlength="40"
+                  placeholder="Optional"
+                />
+              </label>
+
+              <label class="history-field">
+                <span>Payment method</span>
+                <select id="edit-payment-method"></select>
+              </label>
+
+              <label class="history-field">
+                <span>Payment reference</span>
+                <input
+                  id="edit-payment-reference"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Required for transfer, card or POS"
+                />
+              </label>
+
+              <label class="history-field history-field--wide">
+                <span>Notes</span>
+                <textarea
+                  id="edit-notes"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Optional sale notes"
+                ></textarea>
+              </label>
+
+              <label class="history-field history-field--wide">
+                <span>Reason for editing</span>
+                <textarea
+                  id="edit-reason"
+                  rows="3"
+                  minlength="5"
+                  maxlength="300"
+                  placeholder="Explain why this correction is required"
+                  required
+                ></textarea>
+              </label>
+            </div>
+          </div>
+
+          <footer class="history-modal-footer">
+            <button
+              class="history-button history-button--secondary"
+              type="button"
+              data-close-edit-modal
+            >
+              Cancel
+            </button>
+            <button
+              class="history-button history-button--primary"
+              id="save-sale-edit-button"
+              type="submit"
+            >
+              Save changes
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="history-modal hidden" id="void-modal" role="dialog" aria-modal="true" aria-labelledby="void-modal-title">
+      <div class="history-modal-backdrop" data-close-void-modal></div>
+      <section class="history-modal-card history-void-modal-card">
+        <header class="history-modal-header">
+          <div>
+            <p class="eyebrow history-eyebrow-danger">Authorised action</p>
+            <h2 id="void-modal-title">Void this sale?</h2>
+          </div>
+          <button class="history-modal-close" type="button" data-close-void-modal aria-label="Close void form">×</button>
+        </header>
+
+        <form id="void-sale-form">
+          <div class="history-modal-body">
+            <p class="history-warning-copy">
+              The original sale will remain in history. Its stock quantities will be restored and the action will be recorded against your account.
+            </p>
+            <label class="history-field">
+              <span>Void reason</span>
+              <textarea
+                id="void-reason"
+                rows="4"
+                minlength="5"
+                maxlength="300"
+                placeholder="Explain why this sale is being voided"
+                required
+              ></textarea>
+            </label>
+          </div>
+          <footer class="history-modal-footer">
+            <button class="history-button history-button--secondary" type="button" data-close-void-modal>
+              Cancel
+            </button>
+            <button class="history-button history-button--danger" id="confirm-void-button" type="submit">
+              Confirm void
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+
+    <div
+      class="history-row-action-menu"
+      id="sale-row-action-menu"
+      role="menu"
+      aria-label="Sale actions"
+      hidden
+    >
+      <button type="button" role="menuitem" data-row-action="view">
+        View details
+      </button>
+      <button type="button" role="menuitem" data-row-action="edit">
+        Edit sale
+      </button>
+      <button type="button" role="menuitem" data-row-action="print">
+        Print receipt
+      </button>
+      <div class="history-row-action-divider" aria-hidden="true"></div>
+      <button
+        class="history-row-action-danger"
+        type="button"
+        role="menuitem"
+        data-row-action="void"
+      >
+        Void sale
+      </button>
+    </div>
+
+    <div class="history-toast" id="history-toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

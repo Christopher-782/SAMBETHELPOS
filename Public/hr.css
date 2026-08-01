@@ -1,0 +1,132 @@
+.hr-passport-thumb {
+  width: 48px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #eaf8f0, #fff4e6);
+}
+
+.hr-passport-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hr-passport-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #076832;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.hr-form-section {
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--accounting-border);
+}
+
+.hr-form-section:last-child {
+  border-bottom: 0;
+}
+
+.hr-form-section h3 {
+  margin: 0 0 13px;
+  color: var(--accounting-text);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.hr-profile-header {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
+.hr-profile-passport {
+  width: 150px;
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--accounting-border);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eaf8f0, #fff4e6);
+  box-shadow: 0 12px 30px rgba(16, 24, 40, 0.08);
+}
+
+.hr-profile-passport img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hr-profile-passport .hr-passport-placeholder {
+  font-size: 1.8rem;
+}
+
+.hr-profile-name h3 {
+  margin: 0 0 6px;
+  color: var(--accounting-text);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.hr-profile-name p {
+  margin: 4px 0;
+  color: var(--accounting-muted);
+  font-size: 0.78rem;
+}
+
+.hr-detail-section {
+  margin-top: 18px;
+}
+
+.hr-detail-section h4 {
+  margin: 0 0 10px;
+  color: #076832;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.hr-sensitive {
+  border: 1px solid rgba(247, 148, 29, 0.25);
+  border-radius: 14px;
+  background: rgba(255, 244, 230, 0.45);
+}
+
+@media (max-width: 620px) {
+  .hr-profile-header {
+    grid-template-columns: 1fr;
+  }
+
+  .hr-profile-passport {
+    width: 125px;
+    height: 150px;
+  }
+}
+
+.hr-name-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hr-name-button strong,
+.hr-name-button small {
+  display: block;
+}
+
+.hr-name-button small {
+  margin-top: 3px;
+  color: #98a2b3;
+}

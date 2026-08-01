@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>User Management | Sambethel Superstore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/accounting.css"><link rel="stylesheet" href="/notifications.css">
+<link rel="stylesheet" href="/management.css">
+<script src="/socket.io/socket.io.js" defer></script><script src="/notifications.js" defer></script>
+<script src="/accounting-common.js" defer></script><script src="/user-management.js" defer></script></head>
+<body class="accounting-page"><div class="dashboard-shell">
+
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group " id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group is-open" data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link is-active" href="/user-management" aria-current="page">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+<main class="main-content"><header class="topbar"><div class="topbar__left">
+<button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div><p class="eyebrow">Administration</p><h1>User management</h1></div></div>
+<div class="topbar__actions"><div class="location-chip"><span class="location-chip__dot"></span><span id="page-location-label">Secure administration</span></div></div></header>
+<section class="accounting-content">
+<div class="accounting-heading"><div><p class="eyebrow" id="current-date"></p><h2>Users and locations</h2><p>Create and maintain secure user accounts, role permissions, location access and operational locations. Deactivation preserves historical records.</p></div>
+<div class="accounting-actions"><button class="accounting-button primary" id="new-user-button" type="button">+ New user</button><button class="accounting-button" id="new-location-button" type="button">+ New location</button></div></div>
+
+<section class="accounting-summary-grid">
+<article class="accounting-summary-card highlight"><span>Active users</span><strong id="summary-active-users">0</strong><small>Accounts currently allowed to sign in.</small></article>
+<article class="accounting-summary-card"><span>Inactive users</span><strong id="summary-inactive-users">0</strong><small>Accounts preserved but blocked from login.</small></article>
+<article class="accounting-summary-card"><span>Active locations</span><strong id="summary-active-locations">0</strong><small>Locations available for operations.</small></article>
+<article class="accounting-summary-card"><span>Total locations</span><strong id="summary-total-locations">0</strong><small>Active and inactive locations.</small></article>
+</section>
+
+<div class="accounting-tabs management-tabs"><button class="accounting-tab active" data-management-tab="users" type="button">Users</button><button class="accounting-tab" data-management-tab="locations" type="button">Locations</button></div>
+
+<section id="users-panel">
+<section class="accounting-panel"><form class="accounting-filters" id="user-filter-form">
+<label class="accounting-field search-wide"><span>Search users</span><input id="user-search" type="search" placeholder="Name, username or email"></label>
+<label class="accounting-field"><span>Role</span><select id="user-role-filter"><option value="">All roles</option></select></label>
+<label class="accounting-field"><span>Location</span><select id="user-location-filter"><option value="">All locations</option></select></label>
+<label class="accounting-field"><span>Status</span><select id="user-active-filter"><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select></label>
+<label class="accounting-field"><span>Rows</span><select id="user-page-size"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="all">View all</option></select></label>
+<button class="accounting-button" type="submit">Apply</button></form></section>
+<section class="accounting-panel"><div class="accounting-panel__heading"><div><p class="eyebrow">Access control</p><h3>User accounts</h3><p id="user-result-label">Loading users…</p></div></div>
+<div class="accounting-table-wrap"><table class="accounting-table"><thead><tr><th>Actions</th><th>User</th><th>Username</th><th>Role</th><th>Location access</th><th>Status</th><th>Last login</th><th>Created</th></tr></thead><tbody id="user-table-body"><tr><td colspan="8" class="accounting-loading">Loading users…</td></tr></tbody></table></div>
+<div class="accounting-pagination"><p id="user-pagination-label">Page 1 of 1</p><div><button class="accounting-button" id="user-previous" type="button">Previous</button><button class="accounting-button" id="user-next" type="button">Next</button></div></div></section>
+</section>
+
+<section id="locations-panel" hidden>
+<section class="accounting-panel"><form class="accounting-filters" id="location-filter-form">
+<label class="accounting-field search-wide"><span>Search locations</span><input id="location-search" type="search" placeholder="Name, code, address or region"></label>
+<label class="accounting-field"><span>Type</span><select id="location-type-filter"><option value="">All types</option></select></label>
+<label class="accounting-field"><span>Status</span><select id="location-active-filter"><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select></label>
+<label class="accounting-field"><span>Rows</span><select id="location-page-size"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="all">View all</option></select></label>
+<button class="accounting-button" type="submit">Apply</button></form></section>
+<section class="accounting-panel"><div class="accounting-panel__heading"><div><p class="eyebrow">Operational structure</p><h3>Locations</h3><p id="location-result-label">Loading locations…</p></div></div>
+<div class="accounting-table-wrap"><table class="accounting-table"><thead><tr><th>Actions</th><th>Location</th><th>Code</th><th>Type</th><th>Region</th><th>Address</th><th class="numeric">Assigned users</th><th>Status</th></tr></thead><tbody id="location-table-body"><tr><td colspan="8" class="accounting-loading">Loading locations…</td></tr></tbody></table></div>
+<div class="accounting-pagination"><p id="location-pagination-label">Page 1 of 1</p><div><button class="accounting-button" id="location-previous" type="button">Previous</button><button class="accounting-button" id="location-next" type="button">Next</button></div></div></section>
+</section>
+</section></main></div>
+
+<div class="accounting-modal" id="user-form-modal" hidden><form class="accounting-modal__card narrow" id="user-form">
+<div class="accounting-modal__header"><div><p class="eyebrow">Secure account</p><h2 id="user-form-title">Create user</h2></div><button class="accounting-close" type="button" data-close-modal="user-form-modal">×</button></div>
+<div class="accounting-modal__body"><div class="accounting-form-grid">
+<label class="accounting-field"><span>First name</span><input id="user-first-name" required maxlength="50"></label>
+<label class="accounting-field"><span>Last name</span><input id="user-last-name" required maxlength="50"></label>
+<label class="accounting-field"><span>Username</span><input id="user-username" required minlength="3" maxlength="30"></label>
+<label class="accounting-field"><span>Email</span><input id="user-email" type="email" required></label>
+<label class="accounting-field"><span>Role</span><select id="user-role" required></select></label>
+<label class="accounting-field" id="user-password-field"><span>Initial password</span><input id="user-password" type="password" minlength="6"></label>
+<div class="accounting-field span-3"><small>Passwords require at least 6 characters, including uppercase, lowercase, a number and a special character.</small></div>
+<label class="accounting-field span-3 management-check"><input id="user-all-locations" type="checkbox"><span>Grant access to all locations</span></label>
+<label class="accounting-field span-3"><span>Assigned locations</span><select id="user-locations" multiple size="6"></select><small>Hold Ctrl/Cmd to select multiple locations.</small></label>
+<label class="accounting-field span-3 management-check"><input id="user-active" type="checkbox" checked><span>Account is active</span></label>
+</div></div>
+<div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="user-form-modal">Cancel</button><button class="accounting-button primary" type="submit">Save user</button></div></form></div>
+
+<div class="accounting-modal" id="location-form-modal" hidden><form class="accounting-modal__card narrow" id="location-form">
+<div class="accounting-modal__header"><div><p class="eyebrow">Operational location</p><h2 id="location-form-title">Create location</h2></div><button class="accounting-close" type="button" data-close-modal="location-form-modal">×</button></div>
+<div class="accounting-modal__body"><div class="accounting-form-grid">
+<label class="accounting-field span-2"><span>Location name</span><input id="location-name" required maxlength="100"></label>
+<label class="accounting-field"><span>Code</span><input id="location-code" required maxlength="20"></label>
+<label class="accounting-field"><span>Type</span><select id="location-type" required></select></label>
+<label class="accounting-field"><span>Region</span><input id="location-region" value="Lagos" required></label>
+<label class="accounting-field span-3"><span>Address</span><textarea id="location-address" required maxlength="250"></textarea></label>
+<label class="accounting-field span-3 management-check"><input id="location-active" type="checkbox" checked><span>Location is active</span></label>
+</div></div>
+<div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="location-form-modal">Cancel</button><button class="accounting-button primary" type="submit">Save location</button></div></form></div>
+
+<div class="accounting-modal" id="management-detail-modal" hidden><div class="accounting-modal__card narrow"><div class="accounting-modal__header"><div><p class="eyebrow">Record details</p><h2 id="management-detail-title">Details</h2></div><button class="accounting-close" type="button" data-close-modal="management-detail-modal">×</button></div><div class="accounting-modal__body" id="management-detail-body"></div><div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="management-detail-modal">Close</button></div></div></div>
+<div class="accounting-toast" id="accounting-toast" hidden></div>    <script src="/security-access.js?v=202607310009" defer></script>
+  </body></html>

@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Human Resource | Sambethel Superstore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/accounting.css"><link rel="stylesheet" href="/notifications.css">
+<link rel="stylesheet" href="/management.css"><link rel="stylesheet" href="/hr.css">
+<script src="/socket.io/socket.io.js" defer></script><script src="/notifications.js" defer></script>
+<script src="/accounting-common.js" defer></script><script src="/human-resource.js" defer></script></head>
+<body class="accounting-page"><div class="dashboard-shell">
+
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group " id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group is-open" data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link is-active" href="/human-resource" aria-current="page">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+<main class="main-content"><header class="topbar"><div class="topbar__left">
+<button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div><p class="eyebrow">Administration</p><h1>Human resource</h1></div></div>
+<div class="topbar__actions"><div class="location-chip"><span class="location-chip__dot"></span><span id="page-location-label">Secure administration</span></div></div></header>
+<section class="accounting-content">
+<div class="accounting-heading"><div><p class="eyebrow" id="current-date"></p><h2>Staff records</h2><p>Maintain secure employee records, employment details, branch assignments, payroll reference data and protected passport photographs. Access is restricted to directors and administrators.</p></div>
+<div class="accounting-actions"><button class="accounting-button primary" id="new-staff-button" type="button">+ Add staff</button><button class="accounting-button" id="print-staff-list" type="button">Print staff list</button></div></div>
+
+<section class="accounting-summary-grid">
+<article class="accounting-summary-card highlight"><span>Active staff</span><strong id="hr-active-staff">0</strong><small>Employees currently marked active.</small></article>
+<article class="accounting-summary-card"><span>On leave</span><strong id="hr-on-leave">0</strong><small>Employees currently on approved leave.</small></article>
+<article class="accounting-summary-card"><span>Departments</span><strong id="hr-departments">0</strong><small>Distinct departments in the staff register.</small></article>
+<article class="accounting-summary-card"><span>Total staff</span><strong id="hr-total-staff">0</strong><small>Non-archived staff records.</small></article>
+</section>
+
+<section class="accounting-panel"><form class="accounting-filters" id="hr-filter-form">
+<label class="accounting-field search-wide"><span>Search staff</span><input id="hr-search" type="search" placeholder="Name, staff number, phone, department or job title"></label>
+<label class="accounting-field"><span>Location</span><select id="hr-location-filter"><option value="">All locations</option></select></label>
+<label class="accounting-field"><span>Department</span><select id="hr-department-filter"><option value="">All departments</option></select></label>
+<label class="accounting-field"><span>Status</span><select id="hr-status-filter"><option value="">All statuses</option></select></label>
+<label class="accounting-field"><span>Rows</span><select id="hr-page-size"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="all">View all</option></select></label>
+<button class="accounting-button" type="submit">Apply</button></form></section>
+
+<section class="accounting-panel"><div class="accounting-panel__heading"><div><p class="eyebrow">Employee directory</p><h3>Staff register</h3><p id="hr-result-label">Loading staff…</p></div></div>
+<div class="accounting-table-wrap"><table class="accounting-table"><thead><tr><th>Actions</th><th>Passport</th><th>Staff</th><th>Staff no.</th><th>Department</th><th>Job title</th><th>Location</th><th>Employment</th><th>Status</th><th>Phone</th><th>Hire date</th></tr></thead><tbody id="hr-table-body"><tr><td colspan="11" class="accounting-loading">Loading staff…</td></tr></tbody></table></div>
+<div class="accounting-pagination"><p id="hr-pagination-label">Page 1 of 1</p><div><button class="accounting-button" id="hr-previous" type="button">Previous</button><button class="accounting-button" id="hr-next" type="button">Next</button></div></div></section>
+</section></main></div>
+
+<div class="accounting-modal" id="staff-form-modal" hidden><form class="accounting-modal__card" id="staff-form" enctype="multipart/form-data">
+<div class="accounting-modal__header"><div><p class="eyebrow">Employee record</p><h2 id="staff-form-title">Add staff</h2></div><button class="accounting-close" type="button" data-close-modal="staff-form-modal">×</button></div>
+<div class="accounting-modal__body">
+<div class="hr-form-section"><h3>Personal information</h3><div class="accounting-form-grid">
+<label class="accounting-field"><span>Staff number</span><input id="staff-number" name="staffNumber" required maxlength="30"></label>
+<label class="accounting-field"><span>First name</span><input id="staff-first-name" name="firstName" required></label>
+<label class="accounting-field"><span>Middle name</span><input id="staff-middle-name" name="middleName"></label>
+<label class="accounting-field"><span>Last name</span><input id="staff-last-name" name="lastName" required></label>
+<label class="accounting-field"><span>Gender</span><select id="staff-gender" name="gender"></select></label>
+<label class="accounting-field"><span>Date of birth</span><input id="staff-date-of-birth" name="dateOfBirth" type="date"></label>
+<label class="accounting-field"><span>Phone</span><input id="staff-phone" name="phone" required></label>
+<label class="accounting-field"><span>Email</span><input id="staff-email" name="email" type="email"></label>
+<label class="accounting-field span-3"><span>Residential address</span><textarea id="staff-address" name="address"></textarea></label>
+<label class="accounting-field span-3"><span>Passport photograph</span><input id="staff-passport" name="passport" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG or WebP, maximum 5 MB.</small></label>
+</div></div>
+
+<div class="hr-form-section"><h3>Employment information</h3><div class="accounting-form-grid">
+<label class="accounting-field"><span>Department</span><input id="staff-department" name="department" list="staff-department-options" required></label><datalist id="staff-department-options"></datalist>
+<label class="accounting-field"><span>Job title</span><input id="staff-job-title" name="jobTitle" required></label>
+<label class="accounting-field"><span>Location</span><select id="staff-location" name="location" required></select></label>
+<label class="accounting-field"><span>Employment type</span><select id="staff-employment-type" name="employmentType"></select></label>
+<label class="accounting-field"><span>Employment status</span><select id="staff-employment-status" name="employmentStatus"></select></label>
+<label class="accounting-field"><span>Hire date</span><input id="staff-hire-date" name="hireDate" type="date" required></label>
+<label class="accounting-field"><span>Termination date</span><input id="staff-termination-date" name="terminationDate" type="date"></label>
+<label class="accounting-field"><span>Monthly salary (₦)</span><input id="staff-monthly-salary" name="monthlySalary" type="number" min="0" step="0.01" value="0"></label>
+<label class="accounting-field"><span>Linked login account</span><select id="staff-user-account" name="userAccount"><option value="">No linked account</option></select></label>
+<label class="accounting-field"><span>Supervisor</span><select id="staff-supervisor" name="supervisor"><option value="">No supervisor selected</option></select></label>
+<label class="accounting-field"><span>National ID number</span><input id="staff-national-id" name="nationalIdNumber"></label>
+</div></div>
+
+<div class="hr-form-section"><h3>Bank and next-of-kin information</h3><div class="accounting-form-grid">
+<label class="accounting-field"><span>Bank name</span><input id="staff-bank-name" name="bankName"></label>
+<label class="accounting-field"><span>Account name</span><input id="staff-bank-account-name" name="bankAccountName"></label>
+<label class="accounting-field"><span>Account number</span><input id="staff-bank-account-number" name="bankAccountNumber"></label>
+<label class="accounting-field"><span>Next of kin</span><input id="staff-next-of-kin-name" name="nextOfKinName"></label>
+<label class="accounting-field"><span>Relationship</span><input id="staff-next-of-kin-relationship" name="nextOfKinRelationship"></label>
+<label class="accounting-field"><span>Next-of-kin phone</span><input id="staff-next-of-kin-phone" name="nextOfKinPhone"></label>
+<label class="accounting-field span-3"><span>Notes</span><textarea id="staff-notes" name="notes"></textarea></label>
+</div></div>
+</div>
+<div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="staff-form-modal">Cancel</button><button class="accounting-button primary" type="submit">Save staff</button></div></form></div>
+
+<div class="accounting-modal" id="staff-detail-modal" hidden><div class="accounting-modal__card">
+<div class="accounting-modal__header"><div><p class="eyebrow">Employee profile</p><h2 id="staff-detail-title">Staff details</h2></div><button class="accounting-close" type="button" data-close-modal="staff-detail-modal">×</button></div>
+<div class="accounting-modal__body" id="staff-detail-body"></div>
+<div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="staff-detail-modal">Close</button><button class="accounting-button primary" id="print-staff-detail" type="button">Print profile</button></div></div></div>
+<div class="accounting-toast" id="accounting-toast" hidden></div></body></html>

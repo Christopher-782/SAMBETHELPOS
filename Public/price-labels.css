@@ -1,0 +1,286 @@
+.label-builder-panel,
+.label-settings-panel,
+.label-preview-panel {
+  margin-bottom: 18px;
+}
+
+.label-search-form {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.75fr) minmax(280px, 1.4fr) auto;
+  gap: 11px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--inventory-border);
+}
+
+.label-category-tools {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.3fr) minmax(190px, 0.8fr) minmax(
+      130px,
+      0.45fr
+    ) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 0 22px 18px;
+  padding: 16px;
+  border: 1px solid #dbe5f0;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.label-category-tools__intro {
+  align-self: center;
+  min-width: 0;
+}
+
+.label-category-tools__intro strong,
+.label-category-tools__intro span {
+  display: block;
+}
+
+.label-category-tools__intro strong {
+  margin-top: 3px;
+  color: #1f2937;
+  font-size: 0.82rem;
+}
+
+.label-category-tools__intro span {
+  margin-top: 5px;
+  color: var(--inventory-muted);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.label-category-tools__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 1px;
+}
+
+.label-category-tools__actions .inventory-button {
+  white-space: nowrap;
+}
+
+.label-search-results {
+  display: grid;
+  gap: 8px;
+  padding: 0 22px 18px;
+}
+
+.label-search-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--inventory-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.label-search-result strong,
+.label-line-product strong {
+  display: block;
+  overflow: hidden;
+  color: #1f2937;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label-search-result span,
+.label-line-product span {
+  display: block;
+  margin-top: 3px;
+  color: var(--inventory-muted);
+  font-size: 0.68rem;
+}
+
+.label-lines-table input {
+  width: 100%;
+  min-width: 116px;
+  min-height: 36px;
+  padding: 8px 9px;
+  border: 1px solid var(--inventory-border);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.label-lines-table input[type="number"] {
+  min-width: 84px;
+}
+
+.label-remove-line {
+  color: #991b1b;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.label-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 18px 22px;
+}
+
+.label-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 82px;
+  align-items: center;
+  gap: 9px;
+  min-height: 62px;
+  padding: 12px;
+  color: #1f2937;
+  border: 1px solid #edf0f4;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.label-option input[type="number"] {
+  min-height: 34px;
+  padding: 7px 8px;
+  border: 1px solid var(--inventory-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.7rem;
+}
+
+.label-options-grid > .inventory-field {
+  padding: 12px;
+  border: 1px solid #edf0f4;
+}
+
+.label-barcode-setting {
+  display: grid;
+  grid-template-columns: minmax(260px, 370px) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px;
+  padding: 0 22px 20px;
+}
+
+.label-barcode-setting span {
+  color: var(--inventory-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.label-preview-wrap {
+  overflow: auto;
+  padding: 22px;
+  background: #f4f6f8;
+}
+
+.label-preview-empty {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  color: var(--inventory-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.price-label-page {
+  display: grid;
+  width: 200mm;
+  min-height: 287mm;
+  grid-template-columns: repeat(2, 100mm);
+  grid-template-rows: repeat(10, 28.7mm);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 18px 60px rgba(16, 24, 40, 0.14);
+}
+
+.price-label {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.1mm;
+  min-width: 0;
+  min-height: 0;
+  padding: 2.2mm 3mm;
+  border-right: 1px dashed #b8bec9;
+  border-bottom: 1px dashed #b8bec9;
+  color: #111;
+  text-align: center;
+  page-break-inside: avoid;
+}
+
+.price-label:nth-child(2n) {
+  border-right: 0;
+}
+
+.price-label__business,
+.price-label__name,
+.price-label__price,
+.price-label__dates,
+.price-label__code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.price-label__business {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.price-label__name {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.price-label__price {
+  font-weight: 900;
+}
+
+.price-label__dates {
+  display: flex;
+  gap: 4mm;
+  color: #333;
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.price-label__barcode {
+  display: block;
+  width: 44mm;
+  height: 8mm;
+}
+
+.price-label__code {
+  font-size: 6px;
+  font-weight: 700;
+}
+
+@media (max-width: 1040px) {
+  .label-search-form,
+  .label-category-tools,
+  .label-options-grid,
+  .label-barcode-setting {
+    grid-template-columns: 1fr;
+  }
+
+  .label-category-tools__actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media print {
+  body {
+    margin: 0;
+    background: #fff;
+  }
+
+  .price-label-page {
+    width: 200mm;
+    height: 287mm;
+    min-height: 287mm;
+    box-shadow: none;
+    page-break-after: always;
+  }
+}

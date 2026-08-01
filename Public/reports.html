@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Profit and Loss Report for Sambethel Superstore" />
+  <title>Profit and Loss Report | Sambethel Superstore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/accounting.css?v=2" />
+  <script src="/accounting-common.js" defer></script>
+  <script src="/reports.js?v=2" defer></script>
+  <link rel="stylesheet" href="/notifications.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/notifications.js" defer></script>
+    <link rel="stylesheet" href="/site-theme.css?v=1" />
+</head>
+<body class="accounting-page">
+  <div class="dashboard-shell">
+    
+      
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group is-open" id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link is-active" href="/reports" aria-current="page">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group " data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    
+    
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">Financial reports</p>
+              <h1>Profit and loss</h1>
+            </div>
+          </div>
+          <div class="topbar__actions">
+            <div class="location-chip">
+              <span class="location-chip__dot"></span>
+              <span id="page-location-label">All accessible locations</span>
+            </div>
+          </div>
+        </header>
+    
+      <section class="accounting-content pnl-report-page">
+        <div class="accounting-heading">
+          <div>
+            <p class="eyebrow" id="current-date"></p>
+            <h2>Statement of Profit or Loss</h2>
+            <p>Professional management reporting based on completed sales, perpetual-inventory cost of sales and posted operating expenses.</p>
+          </div>
+          <div class="accounting-actions">
+            <button class="accounting-button" id="pnl-print" type="button">Print statement</button>
+            <button class="accounting-button orange" id="pnl-export-pdf" type="button">Export PDF</button>
+            <button class="accounting-button primary" id="pnl-export-excel" type="button">Export Excel</button>
+          </div>
+        </div>
+
+        <section class="accounting-panel report-filter-panel">
+          <form class="accounting-filters" id="pnl-filter-form">
+            <label class="accounting-field"><span>Reporting period</span><select id="pnl-period"><option value="day">Daily</option><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option><option value="custom">Custom dates</option><option value="all">All time</option></select></label>
+            <label class="accounting-field" id="pnl-day-field" hidden><span>Day</span><input id="pnl-day" type="date" /></label>
+            <label class="accounting-field" id="pnl-week-field" hidden><span>Week containing</span><input id="pnl-week" type="date" /></label>
+            <label class="accounting-field" id="pnl-month-field"><span>Month</span><input id="pnl-month" type="month" /></label>
+            <label class="accounting-field" id="pnl-year-field" hidden><span>Year</span><input id="pnl-year" type="number" min="2000" max="2100" /></label>
+            <label class="accounting-field" id="pnl-from-field" hidden><span>From</span><input id="pnl-date-from" type="date" /></label>
+            <label class="accounting-field" id="pnl-to-field" hidden><span>To</span><input id="pnl-date-to" type="date" /></label>
+            <label class="accounting-field"><span>Location</span><select id="pnl-location"><option value="">All locations</option></select></label>
+            <button class="accounting-button primary" id="pnl-generate-button" type="submit"><span>Generate statement</span></button>
+          </form>
+        </section>
+
+        <section class="financial-statement-cover accounting-panel">
+          <div class="statement-identity">
+            <span class="statement-brand-mark">S</span>
+            <div>
+              <p class="statement-entity">Sambethel Superstore</p>
+              <h3>Statement of Profit or Loss</h3>
+              <p id="statement-period">For the selected reporting period</p>
+            </div>
+          </div>
+          <div class="statement-certification">
+            <span class="report-status" id="pnl-report-status">Unaudited management report</span>
+            <strong id="pnl-location-label">All accessible locations</strong>
+            <small id="pnl-generated-at">Not generated yet</small>
+          </div>
+        </section>
+
+        <section class="accounting-summary-grid pnl-summary-grid">
+          <article class="accounting-summary-card"><span>Net revenue</span><strong id="pnl-net-sales">₦0.00</strong><small id="pnl-period-label">Selected period</small></article>
+          <article class="accounting-summary-card"><span>Gross profit</span><strong id="pnl-gross-profit">₦0.00</strong><small id="pnl-gross-margin">0.00% gross margin</small></article>
+          <article class="accounting-summary-card"><span>Operating expenses</span><strong id="pnl-expenses">₦0.00</strong><small id="pnl-expense-ratio">0.00% of revenue</small></article>
+          <article class="accounting-summary-card highlight"><span>Profit for the period</span><strong id="pnl-net-profit">₦0.00</strong><small id="pnl-net-margin">0.00% net margin</small></article>
+        </section>
+
+        <section class="statement-grid professional-statement-grid">
+          <article class="accounting-panel statement-primary-panel">
+            <div class="accounting-panel__heading">
+              <div><p class="eyebrow">Primary statement</p><h3>Income statement</h3><p>Amounts are presented in Nigerian naira.</p></div>
+              <span class="statement-unit">NGN</span>
+            </div>
+            <div class="statement-lines professional-statement-lines">
+              <div class="statement-section-label"><span>Revenue</span></div>
+              <div class="statement-line"><span>Gross sales</span><span id="line-gross-sales">₦0.00</span></div>
+              <div class="statement-line deduction"><span>Less: item-level discounts</span><span id="line-item-discounts">(₦0.00)</span></div>
+              <div class="statement-line deduction"><span>Less: order-level discounts</span><span id="line-order-discounts">(₦0.00)</span></div>
+              <div class="statement-line subtotal"><span>Net revenue</span><span id="line-net-sales">₦0.00</span></div>
+
+              <div class="statement-section-label"><span>Cost of sales</span></div>
+              <div class="statement-line deduction"><span>Cost of goods sold</span><span id="line-cogs">(₦0.00)</span></div>
+              <div class="statement-line subtotal strong"><span>Gross profit</span><span id="line-gross-profit">₦0.00</span></div>
+
+              <div class="statement-section-label"><span>Operating expenses</span></div>
+              <div id="statement-expense-categories"></div>
+              <div class="statement-line subtotal"><span>Total operating expenses</span><span id="line-expenses">(₦0.00)</span></div>
+              <div class="statement-line subtotal strong"><span>Operating profit / (loss)</span><span id="line-operating-profit">₦0.00</span></div>
+
+              <div class="statement-section-label"><span>Financing and tax</span></div>
+              <div class="statement-line muted-line"><span>Finance costs <small>not separately recorded</small></span><span id="line-finance-costs">₦0.00</span></div>
+              <div class="statement-line subtotal"><span>Profit / (loss) before income tax</span><span id="line-profit-before-tax">₦0.00</span></div>
+              <div class="statement-line muted-line"><span>Income tax expense <small>not separately recorded</small></span><span id="line-income-tax">₦0.00</span></div>
+              <div class="statement-line final"><span>Profit / (loss) for the period</span><span id="line-net-profit">₦0.00</span></div>
+            </div>
+          </article>
+
+          <aside class="statement-sidebar">
+            <article class="accounting-panel">
+              <div class="accounting-panel__heading"><div><p class="eyebrow">Key indicators</p><h3>Performance metrics</h3></div></div>
+              <div class="statement-lines compact-statement-lines">
+                <div class="statement-line"><span>Transactions</span><span id="metric-transactions">0</span></div>
+                <div class="statement-line"><span>Units sold</span><span id="metric-units">0</span></div>
+                <div class="statement-line"><span>Gross margin</span><span id="metric-gross-margin">0.00%</span></div>
+                <div class="statement-line"><span>Operating margin</span><span id="metric-operating-margin">0.00%</span></div>
+                <div class="statement-line"><span>Net margin</span><span id="metric-net-margin">0.00%</span></div>
+                <div class="statement-line"><span>Expense entries</span><span id="metric-expense-count">0</span></div>
+              </div>
+            </article>
+
+            <article class="accounting-panel">
+              <div class="accounting-panel__heading"><div><p class="eyebrow">Ledger information</p><h3>Excluded from revenue</h3></div></div>
+              <div class="statement-lines compact-statement-lines">
+                <div class="statement-line"><span>Sales tax collected</span><span id="line-tax">₦0.00</span></div>
+                <div class="statement-line"><span>Expense tax recorded</span><span id="metric-expense-tax">₦0.00</span></div>
+                <div class="statement-line"><span>Inventory purchases</span><span id="metric-purchases">₦0.00</span></div>
+                <div class="statement-line"><span>Purchase invoices</span><span id="metric-purchase-count">0</span></div>
+              </div>
+              <p class="accounting-note">Inventory purchases are capitalised to inventory and enter profit through cost of goods sold, not as an immediate expense.</p>
+            </article>
+          </aside>
+        </section>
+
+        <section class="accounting-panel" id="pnl-comparison-panel" hidden>
+          <div class="accounting-panel__heading">
+            <div><p class="eyebrow">Comparative information</p><h3>Current period versus previous period</h3><p id="pnl-comparison-label">Comparable period</p></div>
+          </div>
+          <div class="accounting-table-wrap">
+            <table class="accounting-table comparison-table">
+              <thead><tr><th>Measure</th><th class="numeric">Current period</th><th class="numeric">Previous period</th><th class="numeric">Variance</th><th class="numeric">Change</th></tr></thead>
+              <tbody id="pnl-comparison-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="accounting-panel">
+          <div class="accounting-panel__heading report-detail-heading">
+            <div><p class="eyebrow">Supporting schedules</p><h3>Profitability analysis</h3><p id="pnl-detail-note">Review revenue, cost and margin by category, product and operating-expense class.</p></div>
+          </div>
+          <div class="accounting-tabs">
+            <button class="accounting-tab active" data-pnl-tab="category" type="button">Profit by category</button>
+            <button class="accounting-tab" data-pnl-tab="product" type="button">Profit by product</button>
+            <button class="accounting-tab" data-pnl-tab="expense" type="button">Operating expenses</button>
+          </div>
+          <div class="accounting-table-wrap" id="pnl-category-panel">
+            <table class="accounting-table"><thead><tr><th>Category</th><th class="numeric">Gross sales</th><th class="numeric">Discounts</th><th class="numeric">Net revenue</th><th class="numeric">Cost of sales</th><th class="numeric">Gross profit</th><th class="numeric">Margin</th><th class="numeric">Units</th></tr></thead><tbody id="pnl-category-body"></tbody></table>
+          </div>
+          <div class="accounting-table-wrap" id="pnl-product-panel" hidden>
+            <table class="accounting-table"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="numeric">Net revenue</th><th class="numeric">Cost of sales</th><th class="numeric">Gross profit</th><th class="numeric">Margin</th><th class="numeric">Units</th></tr></thead><tbody id="pnl-product-body"></tbody></table>
+          </div>
+          <div class="accounting-table-wrap" id="pnl-expense-panel" hidden>
+            <table class="accounting-table"><thead><tr><th>Expense category</th><th class="numeric">Entries</th><th class="numeric">Net amount</th><th class="numeric">Recorded tax</th><th class="numeric">Total</th><th class="numeric">% of expenses</th></tr></thead><tbody id="pnl-expense-body"></tbody></table>
+          </div>
+        </section>
+
+        <section class="accounting-panel accounting-disclosure-panel">
+          <div class="accounting-panel__heading"><div><p class="eyebrow">Basis of preparation</p><h3>Accounting policies and limitations</h3><p id="pnl-framework-label">IFRS-aligned management presentation</p></div></div>
+          <ol class="accounting-disclosure-list" id="pnl-accounting-notes">
+            <li>Generate the report to view the accounting basis and system limitations.</li>
+          </ol>
+        </section>
+      </section>
+      </main>
+  </div>
+  <div class="accounting-toast" id="accounting-toast" hidden></div>
+    <script src="/site-ui.js?v=1" defer></script>
+</body>
+</html>

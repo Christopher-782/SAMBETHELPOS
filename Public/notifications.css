@@ -1,0 +1,148 @@
+.sambethel-announcement-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(5, 18, 12, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.sambethel-announcement-layer[hidden] {
+  display: none;
+}
+
+.sambethel-announcement-card {
+  width: min(560px, 100%);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 34px 100px rgba(2, 20, 11, 0.34);
+  animation: sambethelAnnouncementIn 240ms ease-out;
+}
+
+.sambethel-announcement-card[data-priority="urgent"] {
+  border-top: 7px solid #dc2626;
+}
+
+.sambethel-announcement-card[data-priority="important"] {
+  border-top: 7px solid #f7941d;
+}
+
+.sambethel-announcement-card[data-priority="normal"] {
+  border-top: 7px solid #0b8a42;
+}
+
+.sambethel-announcement-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 26px 14px;
+}
+
+.sambethel-announcement-kicker {
+  margin: 0 0 7px;
+  color: #0b8a42;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sambethel-announcement-title {
+  margin: 0;
+  color: #101828;
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+}
+
+.sambethel-announcement-close {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #e4e7ec;
+  border-radius: 11px;
+  background: #fff;
+  color: #475467;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.sambethel-announcement-body {
+  padding: 4px 26px 22px;
+  color: #344054;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.sambethel-announcement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 26px 20px;
+  color: #667085;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.sambethel-announcement-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 26px 22px;
+  border-top: 1px solid #eef0f3;
+  background: #f8faf9;
+}
+
+.sambethel-announcement-button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #d0d5dd;
+  border-radius: 11px;
+  background: #fff;
+  color: #344054;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.sambethel-announcement-button.primary {
+  color: #fff;
+  border-color: #0b8a42;
+  background: linear-gradient(135deg, #0b8a42, #076832);
+}
+
+@keyframes sambethelAnnouncementIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .sambethel-announcement-layer {
+    padding: 12px;
+  }
+
+  .sambethel-announcement-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sambethel-announcement-button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Expenses for Sambethel Superstore" />
+  <title>Expenses | Sambethel Superstore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/accounting.css" />
+  <script src="/accounting-common.js" defer></script>
+  <script src="/expenses.js" defer></script>
+  <link rel="stylesheet" href="/notifications.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/notifications.js" defer></script>
+</head>
+<body class="accounting-page">
+  <div class="dashboard-shell">
+    
+      
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group is-open" id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link is-active" href="/expenses" aria-current="page">Expense register</a></div></div>
+    <div class="nav-group " id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group " data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    
+    
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">Finance</p>
+              <h1>Expense register</h1>
+            </div>
+          </div>
+          <div class="topbar__actions">
+            <div class="location-chip">
+              <span class="location-chip__dot"></span>
+              <span id="page-location-label">All accessible locations</span>
+            </div>
+          </div>
+        </header>
+    
+      <section class="accounting-content">
+        <div class="accounting-heading">
+          <div><p class="eyebrow" id="current-date"></p><h2>Operating expenses</h2><p>Record branch expenses, retain an audit trail and feed the posted values directly into the profit and loss statement.</p></div>
+          <div class="accounting-actions"><button class="accounting-button primary" id="new-expense-button" type="button">+ Record expense</button><button class="accounting-button" id="print-expense-list" type="button">Print list</button></div>
+        </div>
+
+        <section class="accounting-summary-grid">
+          <article class="accounting-summary-card highlight"><span>Posted expenses</span><strong id="expense-total">₦0.00</strong><small>Total posted expenses in the active filter.</small></article>
+          <article class="accounting-summary-card"><span>Posted entries</span><strong id="expense-posted-count">0</strong><small>Transactions included in the P&amp;L.</small></article>
+          <article class="accounting-summary-card"><span>Voided entries</span><strong id="expense-voided-count">0</strong><small>Preserved for audit but excluded from P&amp;L.</small></article>
+          <article class="accounting-summary-card"><span>Top category</span><strong id="expense-top-category">—</strong><small id="expense-top-category-total">No posted expenses.</small></article>
+        </section>
+
+        <section class="accounting-panel">
+          <form class="accounting-filters" id="expense-filter-form">
+            <label class="accounting-field search-wide"><span>Search</span><input id="expense-search" type="search" placeholder="Expense number, description, vendor or receipt" /></label>
+            <label class="accounting-field"><span>Location</span><select id="expense-location-filter"><option value="">All locations</option></select></label>
+            <label class="accounting-field"><span>Category</span><select id="expense-category-filter"><option value="">All categories</option></select></label>
+            <label class="accounting-field"><span>Status</span><select id="expense-status-filter"><option value="">All statuses</option><option value="posted">Posted</option><option value="voided">Voided</option></select></label>
+            <label class="accounting-field"><span>From</span><input id="expense-date-from" type="date" /></label>
+            <label class="accounting-field"><span>To</span><input id="expense-date-to" type="date" /></label>
+            <label class="accounting-field"><span>Rows</span><select id="expense-page-size"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="all">View all</option></select></label>
+            <button class="accounting-button" type="submit">Apply</button>
+          </form>
+        </section>
+
+        <section class="accounting-panel">
+          <div class="accounting-panel__heading"><div><p class="eyebrow">Expense journal</p><h3>Recorded operating costs</h3><p id="expense-result-label">Loading expenses…</p></div></div>
+          <div class="accounting-table-wrap">
+            <table class="accounting-table">
+              <thead><tr><th>Actions</th><th>Expense no.</th><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Location</th><th>Payment</th><th>Status</th><th class="numeric">Amount</th></tr></thead>
+              <tbody id="expense-table-body"><tr><td colspan="10" class="accounting-loading">Loading expenses…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="accounting-pagination"><p id="expense-pagination-label">Page 1 of 1</p><div><button class="accounting-button" id="expense-previous" type="button">Previous</button><button class="accounting-button" id="expense-next" type="button">Next</button></div></div>
+        </section>
+      </section>
+      </main>
+  </div>
+
+  <div class="accounting-modal" id="expense-form-modal" hidden>
+    <form class="accounting-modal__card narrow" id="expense-form">
+      <div class="accounting-modal__header"><div><p class="eyebrow">Operating cost</p><h2 id="expense-form-title">Record expense</h2></div><button class="accounting-close" type="button" data-close-modal="expense-form-modal">×</button></div>
+      <div class="accounting-modal__body">
+        <div class="accounting-form-grid">
+          <label class="accounting-field"><span>Location</span><select id="expense-location" required></select></label>
+          <label class="accounting-field"><span>Expense date</span><input id="expense-date" type="date" required /></label>
+          <label class="accounting-field"><span>Category</span><input id="expense-category" list="expense-category-options" required placeholder="e.g. Utilities" /></label>
+          <datalist id="expense-category-options"></datalist>
+          <label class="accounting-field span-2"><span>Description</span><input id="expense-description" required maxlength="300" /></label>
+          <label class="accounting-field"><span>Vendor / payee</span><input id="expense-vendor" maxlength="150" /></label>
+          <label class="accounting-field"><span>Amount before tax</span><input id="expense-amount" type="number" min="0" step="0.01" required /></label>
+          <label class="accounting-field"><span>Tax amount</span><input id="expense-tax" type="number" min="0" step="0.01" value="0" /></label>
+          <label class="accounting-field"><span>Payment method</span><select id="expense-payment-method"><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="credit">Credit</option><option value="other">Other</option></select></label>
+          <label class="accounting-field"><span>Payment reference</span><input id="expense-payment-reference" /></label>
+          <label class="accounting-field"><span>Receipt number</span><input id="expense-receipt-number" /></label>
+          <label class="accounting-field span-3"><span>Notes</span><textarea id="expense-notes"></textarea></label>
+          <label class="accounting-field span-3" id="expense-edit-reason-field" hidden><span>Reason for editing</span><textarea id="expense-edit-reason" placeholder="Required for audit history"></textarea></label>
+        </div>
+        <div class="purchase-total-box"><div class="total"><span>Total expense</span><strong id="expense-form-total">₦0.00</strong></div></div>
+      </div>
+      <div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="expense-form-modal">Cancel</button><button class="accounting-button primary" type="submit">Save expense</button></div>
+    </form>
+  </div>
+
+  <div class="accounting-modal" id="expense-detail-modal" hidden>
+    <div class="accounting-modal__card narrow">
+      <div class="accounting-modal__header"><div><p class="eyebrow">Expense record</p><h2 id="expense-detail-title">Expense details</h2></div><button class="accounting-close" type="button" data-close-modal="expense-detail-modal">×</button></div>
+      <div class="accounting-modal__body" id="expense-detail-body"></div>
+      <div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="expense-detail-modal">Close</button><button class="accounting-button primary" id="print-expense-detail" type="button">Print</button></div>
+    </div>
+  </div>
+  <div class="accounting-toast" id="accounting-toast" hidden></div>
+</body>
+</html>

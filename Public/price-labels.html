@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Print Sambethel Superstore product price labels"
+    />
+    <title>Price Labels | Sambethel Superstore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <link rel="stylesheet" href="/inventory.css" />
+    <link rel="stylesheet" href="/price-labels.css" />
+    <script src="/price-labels.js" defer></script>
+    <link rel="stylesheet" href="/notifications.css" />
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/notifications.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar__brand">
+          <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+          <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+          <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <nav class="sidebar__nav">
+          <p class="sidebar__section-label">Workspace</p>
+          <div class="nav-group">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div>
+          </div>
+          <div class="nav-group">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div>
+          </div>
+          <div class="nav-group is-open" id="inventory-navigation">
+            <button class="nav-group__trigger" type="button" aria-expanded="true">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link is-active" href="/price-labels" aria-current="page">Price labels</a><a class="nav-link" href="/stock-movements">Stock movements</a></div>
+          </div>
+          <div class="nav-group" id="expense-navigation">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div>
+          </div>
+          <div class="nav-group" id="financial-navigation">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div>
+          </div>
+          <div class="nav-group" data-admin-navigation hidden>
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div>
+          </div>
+          <div class="nav-group">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div>
+          </div>
+        </nav>
+        <div class="sidebar__footer">
+          <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user...</strong><span id="sidebar-user-role">Checking access...</span></div></div>
+          <button class="logout-button" id="logout-button" type="button">Sign out</button>
+        </div>
+      </aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div>
+              <p class="eyebrow">Inventory</p>
+              <h1>Print Labels</h1>
+            </div>
+          </div>
+          <div class="topbar__actions">
+            <div class="location-chip" title="Current label scope">
+              <span class="location-chip__dot" aria-hidden="true"></span>
+              <span id="active-location-label">Loading locations...</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="inventory-content">
+          <div class="inventory-heading">
+            <div>
+              <p class="eyebrow" id="current-date"></p>
+              <h2>Price labels</h2>
+              <p>Search products by name, SKU or barcode, choose label quantities, and print 20 labels on each A4 sheet.</p>
+            </div>
+            <div class="inventory-heading__actions">
+              <a class="inventory-button inventory-button--ghost" href="/products">Back to products</a>
+              <button class="inventory-button inventory-button--secondary" id="preview-labels" type="button">Preview</button>
+              <button class="inventory-button inventory-button--primary" id="print-labels" type="button">Print labels</button>
+            </div>
+          </div>
+
+          <div class="inventory-alert" id="labels-error" role="alert" hidden></div>
+          <div class="inventory-toast" id="inventory-toast" role="status" hidden></div>
+
+          <section class="inventory-panel label-builder-panel">
+            <div class="inventory-panel__heading">
+              <div>
+                <p class="eyebrow">Products</p>
+                <h3>Add products to generate labels</h3>
+              </div>
+            </div>
+
+            <form class="label-search-form" id="label-search-form">
+              <label class="inventory-field">
+                <span>Location</span>
+                <select id="label-location"><option value="">All accessible locations</option></select>
+              </label>
+              <label class="inventory-field inventory-field--search">
+                <span>Find product</span>
+                <div class="inventory-search-wrap">
+                  <input id="label-product-search" type="search" autocomplete="off" placeholder="Enter product name, SKU or barcode" />
+                </div>
+              </label>
+              <button class="inventory-button inventory-button--secondary" id="search-label-products" type="submit">Search</button>
+            </form>
+
+            <div class="label-search-results" id="label-search-results" hidden></div>
+
+            <div class="inventory-table-wrap">
+              <table class="inventory-table label-lines-table" aria-label="Selected label products">
+                <thead>
+                  <tr>
+                    <th>Products</th>
+                    <th>No. of labels</th>
+                    <th>EXP Date</th>
+                    <th>Packing Date</th>
+                    <th>Barcode</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="label-lines-body"></tbody>
+              </table>
+              <div class="inventory-empty-state" id="label-lines-empty">
+                <strong>No label products added</strong>
+                <span>Search and add products to prepare the A4 label sheet.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="inventory-panel label-settings-panel">
+            <div class="inventory-panel__heading">
+              <div>
+                <p class="eyebrow">Label setup</p>
+                <h3>Information to show in labels</h3>
+              </div>
+            </div>
+
+            <div class="label-options-grid">
+              <label class="label-option"><input id="show-product-name" type="checkbox" checked /> Product Name <input id="size-product-name" type="number" min="7" max="22" value="9" /></label>
+              <label class="label-option"><input id="show-business-name" type="checkbox" /> Business name <input id="size-business-name" type="number" min="7" max="22" value="8" /></label>
+              <label class="label-option"><input id="show-product-price" type="checkbox" checked /> Product Price <input id="size-product-price" type="number" min="7" max="24" value="11" /></label>
+              <label class="label-option"><input id="show-packing-date" type="checkbox" /> Print packing date <input id="size-packing-date" type="number" min="6" max="18" value="7" /></label>
+              <label class="label-option"><input id="show-expiry-date" type="checkbox" /> Print expiry date <input id="size-expiry-date" type="number" min="6" max="18" value="7" /></label>
+              <label class="label-option"><input id="show-barcode" type="checkbox" checked /> Barcode <input id="size-barcode" type="number" min="14" max="34" value="20" /></label>
+              <label class="inventory-field">
+                <span>Business name</span>
+                <input id="label-business-name" maxlength="80" value="Sambethel Superstore" />
+              </label>
+              <label class="inventory-field">
+                <span>Show price</span>
+                <select id="label-price-mode">
+                  <option value="selling">Selling price</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="label-barcode-setting">
+              <label class="inventory-field">
+                <span>Barcode setting</span>
+                <select id="label-template">
+                  <option value="a4-20">20 Labels per A4 Sheet, 2 columns x 10 rows</option>
+                </select>
+              </label>
+              <span id="label-count-summary">0 labels prepared</span>
+            </div>
+          </section>
+
+          <section class="inventory-panel label-preview-panel">
+            <div class="inventory-panel__heading">
+              <div>
+                <p class="eyebrow">Preview</p>
+                <h3>A4 label sheet</h3>
+              </div>
+            </div>
+            <div class="label-preview-wrap" id="label-preview-wrap">
+              <div class="label-preview-empty">Add products to preview labels.</div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

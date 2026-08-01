@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Purchase Invoices for Sambethel Superstore" />
+  <title>Purchase Invoices | Sambethel Superstore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/accounting.css?v=20260731-dynamic-invoice" />
+  <script src="/accounting-common.js?v=20260730-invoice-supplier" defer></script>
+  <script src="/purchase-invoices.js?v=20260731-dynamic-invoice" defer></script>
+  <link rel="stylesheet" href="/notifications.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/notifications.js" defer></script>
+</head>
+<body class="accounting-page">
+  <div class="dashboard-shell">
+    
+      
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group is-open" id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link is-active" href="/purchase-invoices" aria-current="page">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group " id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div></div>
+    <div class="nav-group " data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    
+    
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">Inventory</p>
+              <h1>Purchase invoices</h1>
+            </div>
+          </div>
+          <div class="topbar__actions">
+            <div class="location-chip">
+              <span class="location-chip__dot"></span>
+              <span id="page-location-label">All accessible locations</span>
+            </div>
+          </div>
+        </header>
+    
+      <section class="accounting-content">
+        <div class="accounting-heading">
+          <div>
+            <p class="eyebrow" id="current-date"></p>
+            <h2>Product purchase invoices</h2>
+            <p>Record supplier invoices, save drafts, post received stock, track outstanding balances and print professional purchase documents.</p>
+          </div>
+          <div class="accounting-actions">
+            <button class="accounting-button primary" id="new-purchase-button" type="button">+ New purchase invoice</button>
+            <button class="accounting-button" id="print-purchase-list" type="button">Print list</button>
+          </div>
+        </div>
+
+        <section class="accounting-summary-grid">
+          <article class="accounting-summary-card highlight"><span>Posted purchases</span><strong id="purchase-total">₦0.00</strong><small>Value of posted supplier invoices in the active filter.</small></article>
+          <article class="accounting-summary-card"><span>Outstanding balance</span><strong id="purchase-balance">₦0.00</strong><small>Posted invoice value that remains unpaid.</small></article>
+          <article class="accounting-summary-card"><span>Draft invoices</span><strong id="purchase-drafts">0</strong><small>Invoices that have not changed stock yet.</small></article>
+          <article class="accounting-summary-card"><span>Total records</span><strong id="purchase-count">0</strong><small>All invoices matching the filters.</small></article>
+        </section>
+
+        <section class="accounting-panel">
+          <form class="accounting-filters" id="purchase-filter-form">
+            <label class="accounting-field search-wide"><span>Search</span><input id="purchase-search" type="search" placeholder="Invoice, supplier or payment reference" /></label>
+            <label class="accounting-field"><span>Location</span><select id="purchase-location-filter"><option value="">All locations</option></select></label>
+            <label class="accounting-field"><span>Status</span><select id="purchase-status-filter"><option value="">All statuses</option><option value="draft">Draft</option><option value="posted">Posted</option><option value="voided">Voided</option></select></label>
+            <label class="accounting-field"><span>From</span><input id="purchase-date-from" type="date" /></label>
+            <label class="accounting-field"><span>To</span><input id="purchase-date-to" type="date" /></label>
+            <label class="accounting-field"><span>Rows</span><select id="purchase-page-size"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="all">View all</option></select></label>
+            <button class="accounting-button" type="submit">Apply</button>
+          </form>
+        </section>
+
+        <section class="accounting-panel">
+          <div class="accounting-panel__heading">
+            <div><p class="eyebrow">Supplier documents</p><h3>Purchase invoice register</h3><p id="purchase-result-label">Loading purchase invoices…</p></div>
+          </div>
+          <div class="accounting-table-wrap">
+            <table class="accounting-table">
+              <thead><tr><th>Actions</th><th>Invoice</th><th>Date</th><th>Supplier</th><th>Location</th><th>Status</th><th>Payment</th><th class="numeric">Items</th><th class="numeric">Total</th><th class="numeric">Paid</th><th class="numeric">Balance</th></tr></thead>
+              <tbody id="purchase-table-body"><tr><td colspan="11" class="accounting-loading">Loading purchase invoices…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="accounting-pagination">
+            <p id="purchase-pagination-label">Page 1 of 1</p>
+            <div>
+              <button class="accounting-button" id="purchase-previous" type="button">Previous</button>
+              <button class="accounting-button" id="purchase-next" type="button">Next</button>
+            </div>
+          </div>
+        </section>
+      </section>
+      </main>
+  </div>
+
+  <div class="accounting-modal" id="purchase-form-modal" hidden>
+    <form class="accounting-modal__card invoice-dynamic-modal" id="purchase-form" novalidate>
+      <div class="accounting-modal__header invoice-dynamic-header">
+        <div>
+          <p class="eyebrow">Inventory receipt</p>
+          <div class="invoice-title-row">
+            <h2 id="purchase-form-title">New purchase invoice</h2>
+            <span class="invoice-status-chip draft" id="invoice-form-status">New draft</span>
+          </div>
+          <p class="invoice-header-note">Search suppliers and products, review totals live, then save a draft or post stock immediately.</p>
+        </div>
+        <button class="accounting-close" type="button" data-close-modal="purchase-form-modal" aria-label="Close purchase invoice">×</button>
+        <div class="invoice-form-progress" aria-label="Invoice completion">
+          <div class="invoice-form-progress__track"><span id="invoice-completion-fill"></span></div>
+          <div class="invoice-form-progress__copy"><strong id="invoice-completion-label">0% complete</strong><span id="invoice-autosave-status">Not saved locally</span></div>
+        </div>
+      </div>
+
+      <div class="accounting-modal__body invoice-dynamic-body">
+        <div class="invoice-draft-banner" id="invoice-draft-banner" hidden>
+          <div><strong>Unsaved invoice found</strong><span id="invoice-draft-time">A local draft is available on this device.</span></div>
+          <div><button class="accounting-button compact" id="restore-invoice-draft" type="button">Restore draft</button><button class="accounting-button compact danger" id="discard-invoice-draft" type="button">Discard</button></div>
+        </div>
+
+        <div class="invoice-workspace">
+          <div class="invoice-main-column">
+            <section class="invoice-section" data-invoice-section="supplier">
+              <div class="invoice-section__heading"><div><span class="invoice-step">1</span><div><h3>Supplier and invoice details</h3><p>Select a saved supplier or enter the details manually.</p></div></div><span class="invoice-section-state" id="supplier-section-state">Required</span></div>
+              <div class="accounting-form-grid invoice-form-grid">
+                <div class="supplier-picker span-2">
+                  <div class="inline-field-heading"><span>Supplier</span><button class="accounting-button compact" id="new-supplier-button" type="button">+ Save new supplier</button></div>
+                  <label class="accounting-field"><span>Search saved supplier or enter a name</span><input id="supplier-name" type="search" required maxlength="150" autocomplete="off" placeholder="Search by supplier name, phone, code or email" aria-controls="supplier-results" aria-autocomplete="list" /></label>
+                  <input id="supplier-id" type="hidden" />
+                  <div class="supplier-search-results" id="supplier-results" role="listbox" hidden></div>
+                  <small class="field-help" id="supplier-selection-status">Select a saved supplier to fill contact details automatically.</small>
+                </div>
+                <label class="accounting-field"><span>Supplier invoice number</span><input id="supplier-invoice-number" maxlength="100" placeholder="Supplier document reference" /></label>
+                <label class="accounting-field"><span>Supplier phone</span><input id="supplier-phone" maxlength="50" /></label>
+                <label class="accounting-field"><span>Supplier email</span><input id="supplier-email" type="email" maxlength="150" /></label>
+                <label class="accounting-field"><span>Contact person</span><input id="supplier-contact-person" maxlength="120" /></label>
+                <label class="accounting-field span-2"><span>Supplier address</span><input id="supplier-address" maxlength="300" /></label>
+              </div>
+            </section>
+
+            <section class="invoice-section" data-invoice-section="delivery">
+              <div class="invoice-section__heading"><div><span class="invoice-step">2</span><div><h3>Delivery and payment</h3><p>Choose the branch receiving stock and record payment terms.</p></div></div><span class="invoice-section-state" id="delivery-section-state">Required</span></div>
+              <div class="accounting-form-grid invoice-form-grid">
+                <label class="accounting-field"><span>Receiving location</span><select id="purchase-location" required></select></label>
+                <label class="accounting-field"><span>Purchase date</span><input id="purchase-date" type="date" required /></label>
+                <label class="accounting-field"><span>Due date</span><input id="purchase-due-date" type="date" /></label>
+                <label class="accounting-field"><span>Payment method</span><select id="purchase-payment-method"><option value="credit">Credit</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option></select></label>
+                <label class="accounting-field"><span>Amount paid</span><input id="purchase-amount-paid" type="number" min="0" step="0.01" value="0" /></label>
+                <label class="accounting-field"><span>Payment reference</span><input id="purchase-payment-reference" maxlength="150" /></label>
+                <label class="accounting-field"><span>Invoice discount</span><input id="purchase-discount" type="number" min="0" step="0.01" value="0" /></label>
+                <label class="accounting-field"><span>Tax</span><input id="purchase-tax" type="number" min="0" step="0.01" value="0" /></label>
+                <label class="accounting-field span-3"><span>Notes</span><textarea id="purchase-notes" maxlength="1000" placeholder="Delivery note, purchase order reference or other details"></textarea></label>
+              </div>
+            </section>
+
+            <section class="invoice-section invoice-products-section" data-invoice-section="products">
+              <div class="invoice-section__heading"><div><span class="invoice-step">3</span><div><h3>Invoice products</h3><p>Search by product name, SKU or barcode. Press F2 at any time to focus this search.</p></div></div><span class="invoice-section-state" id="products-section-state">No items</span></div>
+              <div class="product-search-box">
+                <div class="inline-field-heading"><span>Add products</span><button class="accounting-button compact primary" id="new-invoice-product-button" type="button">+ Add new product</button></div>
+                <div class="invoice-product-search-row">
+                  <label class="accounting-field"><span>Search products assigned to this location</span><input id="purchase-product-search" type="search" placeholder="Type product name, SKU, barcode, category or brand" autocomplete="off" aria-controls="purchase-product-results" aria-autocomplete="list" /></label>
+                  <div class="invoice-search-status" id="product-search-status">Ready</div>
+                </div>
+                <div class="product-search-results" id="purchase-product-results" role="listbox" hidden></div>
+                <small class="field-help">Selecting a product clears the search automatically. Selecting it again increases the invoice quantity.</small>
+              </div>
+
+              <div class="purchase-lines">
+                <div class="invoice-lines-heading"><div><strong id="purchase-line-count">0 products</strong><span id="purchase-unit-count">0 total units</span></div><small>Quantity, cost and discounts recalculate instantly.</small></div>
+                <div class="accounting-table-wrap invoice-lines-table-wrap">
+                  <table class="accounting-table invoice-lines-table">
+                    <thead><tr><th>#</th><th>Product</th><th>SKU</th><th class="numeric">Current stock</th><th class="numeric">Quantity</th><th class="numeric">Unit cost</th><th class="numeric">Line discount</th><th class="numeric">Line total</th><th></th></tr></thead>
+                    <tbody id="purchase-lines-body"><tr><td colspan="9" class="accounting-empty">Search and add products to the invoice.</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="invoice-summary-panel" aria-label="Invoice review">
+            <div class="invoice-summary-panel__header"><div><p class="eyebrow">Live review</p><h3>Invoice summary</h3></div><span class="invoice-payment-chip unpaid" id="purchase-payment-state">Unpaid</span></div>
+            <div class="purchase-total-box invoice-live-totals">
+              <div><span>Items subtotal</span><strong id="purchase-subtotal">₦0.00</strong></div>
+              <div><span>Invoice discount</span><strong id="purchase-discount-total">₦0.00</strong></div>
+              <div><span>Tax</span><strong id="purchase-tax-total">₦0.00</strong></div>
+              <div class="total"><span>Invoice total</span><strong id="purchase-grand-total">₦0.00</strong></div>
+              <div><span>Amount paid</span><strong id="purchase-paid-total">₦0.00</strong></div>
+              <div class="balance"><span>Balance due</span><strong id="purchase-balance-total">₦0.00</strong></div>
+            </div>
+            <button class="accounting-button invoice-mark-paid" id="mark-invoice-paid" type="button">Mark fully paid</button>
+
+            <div class="invoice-validation-card">
+              <h4>Ready-to-save checks</h4>
+              <ul>
+                <li id="invoice-check-supplier"><span>✓</span> Supplier name entered</li>
+                <li id="invoice-check-location"><span>✓</span> Receiving location selected</li>
+                <li id="invoice-check-date"><span>✓</span> Valid purchase and due dates</li>
+                <li id="invoice-check-items"><span>✓</span> At least one valid product line</li>
+                <li id="invoice-check-payment"><span>✓</span> Payment does not exceed invoice total</li>
+              </ul>
+            </div>
+
+            <div class="invoice-shortcuts"><strong>Keyboard shortcuts</strong><span><kbd>F2</kbd> Product search</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> Save draft</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Save & post</span></div>
+          </aside>
+        </div>
+
+        <div class="invoice-submit-overlay" id="invoice-submit-overlay" hidden aria-live="polite">
+          <div class="invoice-submit-card"><div class="invoice-submit-spinner"></div><h3 id="invoice-submit-title">Saving purchase invoice</h3><p id="invoice-submit-message">Validating invoice details…</p><div class="invoice-submit-track"><span id="invoice-submit-progress"></span></div><strong id="invoice-submit-percent">10%</strong></div>
+        </div>
+      </div>
+
+      <div class="accounting-modal__footer invoice-dynamic-footer">
+        <div class="invoice-footer-status"><span class="invoice-unsaved-dot" id="invoice-unsaved-dot"></span><span id="invoice-footer-message">No unsaved changes</span></div>
+        <div class="invoice-footer-actions">
+          <button class="accounting-button danger ghost" id="clear-purchase-form" type="button">Clear form</button>
+          <button class="accounting-button" type="button" data-close-modal="purchase-form-modal">Cancel</button>
+          <button class="accounting-button" id="save-purchase-draft" type="submit">Save draft</button>
+          <button class="accounting-button primary" id="save-post-purchase" type="button">Save & post stock</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="accounting-modal accounting-modal--nested" id="supplier-form-modal" hidden>
+    <form class="accounting-modal__card narrow" id="supplier-form">
+      <div class="accounting-modal__header"><div><p class="eyebrow">Supplier directory</p><h2>Save new supplier</h2></div><button class="accounting-close" type="button" data-close-modal="supplier-form-modal">×</button></div>
+      <div class="accounting-modal__body">
+        <div class="accounting-form-grid single-column">
+          <label class="accounting-field"><span>Supplier name</span><input id="new-supplier-name" required maxlength="150" /></label>
+          <label class="accounting-field"><span>Phone number</span><input id="new-supplier-phone" maxlength="50" /></label>
+          <label class="accounting-field"><span>Email address</span><input id="new-supplier-email" type="email" maxlength="150" /></label>
+          <label class="accounting-field"><span>Contact person</span><input id="new-supplier-contact" maxlength="120" /></label>
+          <label class="accounting-field"><span>Address</span><textarea id="new-supplier-address" maxlength="300"></textarea></label>
+          <label class="accounting-field"><span>Tax ID / registration number</span><input id="new-supplier-tax-id" maxlength="80" /></label>
+          <label class="accounting-field"><span>Notes</span><textarea id="new-supplier-notes" maxlength="800"></textarea></label>
+        </div>
+      </div>
+      <div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="supplier-form-modal">Cancel</button><button class="accounting-button primary" id="save-supplier-button" type="submit">Save supplier</button></div>
+    </form>
+  </div>
+
+  <div class="accounting-modal accounting-modal--nested" id="invoice-product-form-modal" hidden>
+    <form class="accounting-modal__card" id="invoice-product-form">
+      <div class="accounting-modal__header"><div><p class="eyebrow">Quick product creation</p><h2>Add product while entering invoice</h2></div><button class="accounting-close" type="button" data-close-modal="invoice-product-form-modal">×</button></div>
+      <div class="accounting-modal__body">
+        <div class="location-assignment-note"><strong>Assigned location:</strong> <span id="quick-product-location-name">Select a location first</span></div>
+        <div class="accounting-form-grid">
+          <label class="accounting-field span-2"><span>Product name</span><input id="quick-product-name" required maxlength="150" /></label>
+          <label class="accounting-field"><span>SKU <small>(optional; generated if blank)</small></span><input id="quick-product-sku" maxlength="50" /></label>
+          <label class="accounting-field"><span>Barcode</span><input id="quick-product-barcode" maxlength="100" /></label>
+          <label class="accounting-field"><span>Category</span><input id="quick-product-category" list="quick-product-categories" required maxlength="100" /></label>
+          <datalist id="quick-product-categories"></datalist>
+          <label class="accounting-field"><span>Brand</span><input id="quick-product-brand" maxlength="100" /></label>
+          <label class="accounting-field"><span>Unit</span><select id="quick-product-unit" required></select></label>
+          <label class="accounting-field"><span>Cost price</span><input id="quick-product-cost" type="number" min="0" step="0.01" required /></label>
+          <label class="accounting-field"><span>Selling price</span><input id="quick-product-selling" type="number" min="0" step="0.01" required /></label>
+          <label class="accounting-field"><span>Reorder level</span><input id="quick-product-reorder" type="number" min="0" step="1" value="5" /></label>
+          <label class="accounting-field span-3"><span>Description</span><textarea id="quick-product-description" maxlength="500"></textarea></label>
+        </div>
+      </div>
+      <div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="invoice-product-form-modal">Cancel</button><button class="accounting-button primary" id="save-quick-product-button" type="submit">Create and add to invoice</button></div>
+    </form>
+  </div>
+
+  <div class="accounting-modal" id="purchase-detail-modal" hidden>
+    <div class="accounting-modal__card">
+      <div class="accounting-modal__header"><div><p class="eyebrow">Purchase invoice</p><h2 id="purchase-detail-title">Invoice details</h2></div><button class="accounting-close" type="button" data-close-modal="purchase-detail-modal">×</button></div>
+      <div class="accounting-modal__body" id="purchase-detail-body"></div>
+      <div class="accounting-modal__footer"><button class="accounting-button" type="button" data-close-modal="purchase-detail-modal">Close</button><button class="accounting-button primary" id="print-purchase-detail" type="button">Print invoice</button></div>
+    </div>
+  </div>
+  <div class="accounting-toast" id="accounting-toast" hidden></div>
+</body>
+</html>

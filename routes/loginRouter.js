@@ -1,0 +1,10 @@
+"use strict";
+const express = require("express");
+const { login, logout, logoutAll } = require("../controllers/loginController");
+const { requireAuth, optionalAuth } = require("../middleware/auth");
+const { loginRateLimit } = require("../middleware/security");
+const router = express.Router();
+router.post("/login", loginRateLimit, login);
+router.post("/logout", optionalAuth, logout);
+router.post("/logout-all", requireAuth, logoutAll);
+module.exports = router;

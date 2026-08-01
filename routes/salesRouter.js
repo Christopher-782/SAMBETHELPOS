@@ -1,0 +1,14 @@
+"use strict";
+const express = require("express");
+const { createSale,getSalesMeta,listSales,getSale,updateSale,voidSale } = require("../controllers/salesControler");
+const { requireDiscountAccess } = require("../middleware/discountAccess");
+const { requirePermission, PERMISSIONS } = require("../middleware/authorization");
+const router=express.Router();
+router.post("/",requirePermission(PERMISSIONS.POS_USE),requireDiscountAccess,createSale);
+router.get("/meta",requirePermission(PERMISSIONS.SALES_VIEW),getSalesMeta);
+router.get("/",requirePermission(PERMISSIONS.SALES_VIEW),listSales);
+router.get("/:saleId",requirePermission(PERMISSIONS.SALES_VIEW),getSale);
+router.patch("/:saleId",requirePermission(PERMISSIONS.SALES_MANAGE),updateSale);
+router.post("/:saleId/void",requirePermission(PERMISSIONS.SALES_MANAGE),voidSale);
+router.delete("/:saleId",requirePermission(PERMISSIONS.SALES_MANAGE),voidSale);
+module.exports=router;

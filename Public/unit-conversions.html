@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Convert Sambethel inventory between carton and piece quantities"
+    />
+    <title>Carton & Piece Conversion | Sambethel Superstore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <link rel="stylesheet" href="/inventory.css" />
+    <link rel="stylesheet" href="/unit-conversions.css?v=1.7.0" />
+    <link rel="stylesheet" href="/notifications.css" />
+    <script src="/unit-conversions.js?v=1.7.0" defer></script>
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/notifications.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar__brand">
+          <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+          <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+          <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+        </div>
+        <nav class="sidebar__nav">
+          <p class="sidebar__section-label">Workspace</p>
+          <div class="nav-group">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div>
+          </div>
+          <div class="nav-group">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div>
+          </div>
+          <div class="nav-group is-open" id="inventory-navigation">
+            <button class="nav-group__trigger" type="button" aria-expanded="true">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu">
+              <a class="nav-link" href="/purchase-invoices">Purchase invoices</a>
+              <a class="nav-link" href="/products">Products</a>
+              <a class="nav-link is-active" href="/unit-conversions" aria-current="page">Carton & piece conversion</a>
+              <a class="nav-link" href="/price-labels">Price labels</a>
+              <a class="nav-link" href="/stock-movements">Stock movements</a>
+            </div>
+          </div>
+          <div class="nav-group" id="expense-navigation">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div>
+          </div>
+          <div class="nav-group" id="financial-navigation">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link" href="/stock-report">Stock valuation</a></div>
+          </div>
+          <div class="nav-group" data-admin-navigation hidden>
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div>
+          </div>
+          <div class="nav-group">
+            <button class="nav-group__trigger" type="button" aria-expanded="false">
+              <span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+              <svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </button>
+            <div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div>
+          </div>
+        </nav>
+        <div class="sidebar__footer">
+          <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+          <button class="logout-button" id="logout-button" type="button">Sign out</button>
+        </div>
+      </aside>
+      <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div><p class="eyebrow">Inventory control</p><h1>Carton & Piece Conversion</h1></div>
+          </div>
+          <div class="topbar__actions">
+            <div class="location-chip" title="Selected conversion location"><span class="location-chip__dot" aria-hidden="true"></span><span id="active-location-label">Select location</span></div>
+          </div>
+        </header>
+
+        <section class="inventory-content conversion-content">
+          <div class="inventory-heading conversion-heading">
+            <div>
+              <p class="eyebrow" id="current-date"></p>
+              <h2>Repack stock without losing quantity or cost value</h2>
+              <p>Create a permanent carton-to-piece relationship, then convert stock in either direction. Every conversion is location-specific, transaction-safe and recorded in stock movement history.</p>
+            </div>
+            <a class="inventory-button inventory-button--ghost" href="/products">Back to products</a>
+          </div>
+
+          <div class="inventory-alert" id="conversion-error" role="alert" hidden></div>
+          <div class="inventory-toast" id="conversion-toast" role="status" hidden></div>
+
+          <section class="conversion-location-card">
+            <div>
+              <span class="conversion-step">Step 1</span>
+              <h3>Select the stock location</h3>
+              <p>Only stock at this branch will be converted.</p>
+            </div>
+            <label class="inventory-field conversion-location-field">
+              <span>Stock location</span>
+              <select id="conversion-location" required><option value="">Loading locations…</option></select>
+            </label>
+          </section>
+
+          <div class="conversion-layout">
+            <section class="inventory-panel conversion-panel">
+              <div class="inventory-panel__heading">
+                <div><p class="eyebrow">Step 2</p><h3>Create a conversion rule</h3><p>Link the carton SKU to the piece SKU once. Example: 1 carton = 24 pieces.</p></div>
+              </div>
+              <form id="conversion-rule-form" class="conversion-form">
+                <div class="conversion-product-grid">
+                  <div class="product-picker" data-picker="carton">
+                    <label class="inventory-field">
+                      <span>Carton product</span>
+                      <input id="carton-product-search" type="search" autocomplete="off" placeholder="Search carton name, SKU or barcode" />
+                    </label>
+                    <div class="conversion-search-results" id="carton-product-results" hidden></div>
+                    <div class="selected-product-card" id="selected-carton-product" hidden></div>
+                  </div>
+                  <div class="conversion-equals" aria-hidden="true">=</div>
+                  <div class="product-picker" data-picker="piece">
+                    <label class="inventory-field">
+                      <span>Piece product</span>
+                      <input id="piece-product-search" type="search" autocomplete="off" placeholder="Search piece name, SKU or barcode" />
+                    </label>
+                    <div class="conversion-search-results" id="piece-product-results" hidden></div>
+                    <div class="selected-product-card" id="selected-piece-product" hidden></div>
+                  </div>
+                </div>
+                <label class="inventory-field conversion-factor-field">
+                  <span>Pieces contained in one carton</span>
+                  <input id="pieces-per-carton" type="number" min="2" max="100000" step="1" placeholder="Example: 24" required />
+                </label>
+                <div class="conversion-rule-preview" id="conversion-rule-preview">Select two products and enter the number of pieces per carton.</div>
+                <button class="inventory-button inventory-button--primary" id="save-conversion-rule" type="submit">Save conversion rule</button>
+              </form>
+            </section>
+
+            <section class="inventory-panel conversion-panel conversion-panel--action">
+              <div class="inventory-panel__heading">
+                <div><p class="eyebrow">Step 3</p><h3>Convert stock</h3><p>Choose a saved rule and direction. The system checks available stock before posting.</p></div>
+              </div>
+              <form id="stock-conversion-form" class="conversion-form">
+                <label class="inventory-field">
+                  <span>Conversion rule</span>
+                  <select id="conversion-rule" required><option value="">Create or select a rule</option></select>
+                </label>
+                <div class="conversion-direction-switch" role="group" aria-label="Conversion direction">
+                  <label><input type="radio" name="conversion-direction" value="carton_to_pieces" checked /><span>Carton → Pieces</span></label>
+                  <label><input type="radio" name="conversion-direction" value="pieces_to_carton" /><span>Pieces → Carton</span></label>
+                </div>
+                <label class="inventory-field">
+                  <span>Number of cartons to break or produce</span>
+                  <input id="conversion-carton-quantity" type="number" min="1" max="1000000" step="1" value="1" required />
+                </label>
+                <label class="inventory-field">
+                  <span>Reason / note</span>
+                  <textarea id="conversion-reason" maxlength="400" placeholder="Example: Repacked for retail sale" required>Stock repacking</textarea>
+                </label>
+                <div class="conversion-balance-grid" id="conversion-balance-grid">
+                  <article><span>Cartons available</span><strong id="carton-available">—</strong><small id="carton-stock-label">Select a rule</small></article>
+                  <article><span>Pieces available</span><strong id="piece-available">—</strong><small id="piece-stock-label">Select a rule</small></article>
+                </div>
+                <div class="conversion-calculation" id="conversion-calculation">Select a rule to calculate the conversion.</div>
+                <button class="inventory-button inventory-button--primary conversion-submit" id="submit-conversion" type="submit">Post stock conversion</button>
+              </form>
+            </section>
+          </div>
+
+          <section class="inventory-panel conversion-rules-panel">
+            <div class="inventory-panel__heading">
+              <div><p class="eyebrow">Saved setup</p><h3>Active conversion rules</h3><p>Edit the pack size or archive a rule that is no longer used.</p></div>
+              <button class="inventory-button inventory-button--ghost" id="refresh-conversions" type="button">Refresh</button>
+            </div>
+            <div class="inventory-table-wrap">
+              <table class="inventory-table conversion-table">
+                <thead><tr><th>Carton product</th><th>Piece product</th><th>Ratio</th><th>Location stock</th><th>Updated</th><th>Action</th></tr></thead>
+                <tbody id="conversion-rules-body"><tr><td colspan="6" class="conversion-empty">Loading conversion rules…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="inventory-panel conversion-history-panel">
+            <div class="inventory-panel__heading">
+              <div><p class="eyebrow">Audit trail</p><h3>Recent stock conversions</h3><p>Every conversion records the before and after quantities, location, user and reference number.</p></div>
+            </div>
+            <form class="conversion-history-filters" id="conversion-history-filter">
+              <label class="inventory-field"><span>Search</span><input id="history-search" type="search" placeholder="Reference, product, SKU or reason" /></label>
+              <label class="inventory-field"><span>Direction</span><select id="history-direction"><option value="">All directions</option><option value="carton_to_pieces">Carton to pieces</option><option value="pieces_to_carton">Pieces to carton</option></select></label>
+              <label class="inventory-field"><span>From</span><input id="history-date-from" type="date" /></label>
+              <label class="inventory-field"><span>To</span><input id="history-date-to" type="date" /></label>
+              <button class="inventory-button inventory-button--secondary" type="submit">Apply</button>
+            </form>
+            <div class="inventory-table-wrap">
+              <table class="inventory-table conversion-history-table">
+                <thead><tr><th>Reference</th><th>Date</th><th>Location</th><th>Direction</th><th>Conversion</th><th>Stock before → after</th><th>Performed by</th></tr></thead>
+                <tbody id="conversion-history-body"><tr><td colspan="7" class="conversion-empty">Loading conversion history…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="conversion-pagination" id="conversion-pagination" hidden>
+              <button class="inventory-button inventory-button--ghost" id="history-previous" type="button">Previous</button>
+              <span id="history-page-label">Page 1 of 1</span>
+              <button class="inventory-button inventory-button--ghost" id="history-next" type="button">Next</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

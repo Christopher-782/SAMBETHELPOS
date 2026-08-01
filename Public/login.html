@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Sambethel Superstore</title>
+    <meta
+      name="description"
+      content="Sign in to your Sambethel Superstore Dashboard."
+    />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config (externalized for Content Security Policy) -->
+    <script src="/login-tailwind-config.js?v=202607310009"></script>
+
+    <link rel="stylesheet" href="login.css" />
+    <base target="_blank" />
+      <link rel="stylesheet" href="/site-theme.css?v=1" />
+</head>
+  <body class="font-sans text-brand-dark antialiased overflow-x-hidden">
+    <!-- Background Layer -->
+    <div class="fixed inset-0 bg-brand-bg -z-10">
+      <!-- Soft gradient overlay -->
+      <div
+        class="absolute inset-0 bg-gradient-to-br from-white via-brand-bg to-brand-light opacity-80"
+      ></div>
+      <!-- Floating blobs -->
+      <div
+        class="blob bg-brand-green/10 w-96 h-96 -top-20 -left-20 animate-float-slow"
+      ></div>
+      <div
+        class="blob bg-brand-orange/10 w-80 h-80 top-1/3 -right-20 animate-float-medium"
+      ></div>
+      <div
+        class="blob bg-brand-green/5 w-64 h-64 bottom-20 left-1/4 animate-float-fast"
+      ></div>
+      <div
+        class="blob bg-brand-orange/5 w-72 h-72 bottom-0 right-1/3 animate-float-slow"
+      ></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+      <!-- LEFT: Hero Section -->
+      <section
+        class="relative lg:w-1/2 w-full min-h-[40vh] lg:min-h-screen flex flex-col items-center justify-center overflow-hidden"
+        aria-label="Brand hero"
+      >
+        <!-- Gradient Background -->
+        <div
+          class="absolute inset-0 bg-gradient-to-br from-brand-green via-emerald-600 to-brand-orange"
+        ></div>
+
+        <!-- Overlay pattern -->
+        <div
+          class="absolute inset-0 opacity-10"
+          style="
+            background-image: url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;);
+          "
+        ></div>
+
+        <!-- Decorative glow behind logo -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-white/20 rounded-full blur-3xl animate-pulse-glow"
+        ></div>
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-brand-orange/30 rounded-full blur-2xl animate-pulse-glow delay-200"
+        ></div>
+
+        <!-- Floating Elements -->
+        <!-- Circle 1 -->
+        <div
+          class="shape w-16 h-16 border-2 border-white/20 top-16 left-12 animate-float-slow"
+        ></div>
+        <!-- Circle 2 -->
+        <div
+          class="shape w-10 h-10 bg-white/10 top-24 right-16 animate-float-medium delay-200"
+        ></div>
+        <!-- Circle 3 -->
+        <div
+          class="shape w-20 h-20 border border-white/15 bottom-32 left-20 animate-float-fast delay-300"
+        ></div>
+        <!-- Circle 4 -->
+        <div
+          class="shape w-8 h-8 bg-white/20 bottom-20 right-24 animate-float-slow delay-400"
+        ></div>
+
+        <!-- Soft blob shapes -->
+        <div
+          class="absolute top-1/4 left-1/4 w-32 h-32 bg-white/5 rounded-full blur-xl animate-float-medium"
+        ></div>
+        <div
+          class="absolute bottom-1/4 right-1/4 w-40 h-40 bg-brand-orange/20 rounded-full blur-2xl animate-float-slow delay-300"
+        ></div>
+
+        <!-- Grocery Icons (SVG) -->
+        <!-- Shopping Cart -->
+        <svg
+          class="absolute top-20 right-1/4 w-10 h-10 text-white/20 animate-float-slow delay-100"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
+          />
+        </svg>
+        <!-- Leaf -->
+        <svg
+          class="absolute bottom-32 left-1/3 w-8 h-8 text-white/25 animate-float-medium delay-300"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M17,8C8,10,5.9,16.17,3.82,21.34L5.71,22l1-2.3A4.49,4.49,0,0,0,8,20C19,20,22,3,22,3,21,5,14,5.25,9,6.25S2,11.5,2,13.5a6.22,6.22,0,0,0,1.75,3.75C7,8,17,8,17,8Z"
+          />
+        </svg>
+        <!-- Apple/Fruit -->
+        <svg
+          class="absolute top-1/3 left-8 w-7 h-7 text-white/15 animate-float-fast delay-200"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M20,10c0-3.5-2.5-6-5.5-6S9,6.5,9,10c0,0.5,0.1,1,0.2,1.5C6.3,11,4,13.2,4,16c0,3.3,2.7,6,6,6c1.8,0,3.4-0.8,4.5-2.1C15.6,21.2,17.2,22,19,22c3.3,0,6-2.7,6-6C25,13.2,22.7,11,20,10z"
+          />
+        </svg>
+        <!-- Basket -->
+        <svg
+          class="absolute bottom-24 right-12 w-9 h-9 text-white/20 animate-float-slow delay-500"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"
+          />
+        </svg>
+
+        <!-- Geometric pattern lines -->
+        <div class="absolute inset-0 opacity-10">
+          <div
+            class="absolute top-1/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-white to-transparent"
+          ></div>
+          <div
+            class="absolute top-2/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-white to-transparent"
+          ></div>
+          <div
+            class="absolute top-3/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-white to-transparent"
+          ></div>
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-10 text-center px-8 max-w-md animate-fade-in">
+          <!-- Logo -->
+          <div class="mb-8 animate-slide-up">
+            <div class="relative inline-block">
+              <div
+                class="absolute inset-0 bg-white/20 rounded-3xl blur-xl scale-110"
+              ></div>
+              <img
+                src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png"
+                alt="Sambethel Superstore Logo"
+                class="relative w-28 h-28 mx-auto rounded-2xl shadow-2xl bg-white p-2 animate-float-slow"
+                loading="eager"
+              />
+            </div>
+          </div>
+
+          <!-- Brand Name -->
+          <h1
+            class="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight animate-slide-up delay-100"
+          >
+            Sambethel Superstore
+          </h1>
+
+          <!-- Tagline -->
+          <p
+            class="text-xl md:text-2xl font-medium text-white/90 mb-6 animate-slide-up delay-200"
+          >
+            Shopping and Smiling
+          </p>
+
+          <!-- Supporting Text -->
+          <p
+            class="text-sm md:text-base text-white/70 leading-relaxed max-w-sm mx-auto animate-slide-up delay-300"
+          >
+            Delivering quality groceries, household essentials, beverages, and
+            fresh products with exceptional customer service every day.
+          </p>
+        </div>
+      </section>
+
+      <!-- RIGHT: Login Section -->
+      <section
+        class="relative lg:w-1/2 w-full min-h-[60vh] lg:min-h-screen flex items-center justify-center px-6 py-12 lg:py-0"
+        aria-label="Login form"
+      >
+        <!-- Subtle background shapes for right side -->
+        <div
+          class="absolute top-20 right-20 w-64 h-64 bg-brand-green/5 rounded-full blur-3xl"
+        ></div>
+        <div
+          class="absolute bottom-20 left-10 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl"
+        ></div>
+
+        <!-- Login Card -->
+        <div
+          class="glass w-full max-w-md rounded-[20px] shadow-[0_8px_40px_rgba(0,0,0,0.08)] p-8 md:p-10 animate-slide-up delay-200"
+          role="form"
+          aria-labelledby="login-heading"
+        >
+          <!-- Header -->
+          <div class="text-center mb-8">
+            <h2
+              id="login-heading"
+              class="text-3xl font-bold text-brand-dark mb-2"
+            >
+              Welcome Back
+            </h2>
+            <p class="text-gray-500 text-sm">
+              Sign in to continue to your Sambethel Superstore Dashboard.
+            </p>
+          </div>
+
+          <!-- Alert Message -->
+          <div
+            id="alert-box"
+            class="hidden mb-6 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-300"
+            role="alert"
+            aria-live="polite"
+          >
+            <span id="alert-text"></span>
+          </div>
+
+          <!-- Form -->
+          <form id="login-form" novalidate>
+            <!-- Username Field -->
+            <div class="mb-5">
+              <label
+                for="username"
+                class="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Username
+              </label>
+              <div class="relative group">
+                <div
+                  class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
+                >
+                  <svg
+                    class="w-5 h-5 text-gray-400 group-focus-within:text-brand-green transition-colors duration-200"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  id="username"
+                  name="username"
+                  placeholder="Enter your username"
+                  autocomplete="username"
+                  required
+                  class="input-glow w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200"
+                  aria-required="true"
+                  aria-describedby="username-error"
+                />
+              </div>
+              <p
+                id="username-error"
+                class="hidden mt-1.5 text-xs text-red-500 font-medium"
+              >
+                Username is required
+              </p>
+            </div>
+
+            <!-- Password Field -->
+            <div class="mb-6">
+              <label
+                for="password"
+                class="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Password
+              </label>
+              <div class="relative group">
+                <div
+                  class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
+                >
+                  <svg
+                    class="w-5 h-5 text-gray-400 group-focus-within:text-brand-green transition-colors duration-200"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                  class="input-glow w-full pl-11 pr-12 py-3.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none transition-all duration-200"
+                  aria-required="true"
+                  aria-describedby="password-error"
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 focus:text-brand-green transition-colors duration-200 outline-none"
+                  aria-label="Toggle password visibility"
+                  aria-pressed="false"
+                >
+                  <!-- Eye icon -->
+                  <svg
+                    id="eye-icon"
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                  <!-- Eye slash icon (hidden by default) -->
+                  <svg
+                    id="eye-slash-icon"
+                    class="w-5 h-5 hidden"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <p
+                id="password-error"
+                class="hidden mt-1.5 text-xs text-red-500 font-medium"
+              >
+                Password is required
+              </p>
+            </div>
+
+            <!-- Options Row -->
+            <div class="flex items-center justify-between mb-7">
+              <label class="flex items-center cursor-pointer group">
+                <input
+                  type="checkbox"
+                  id="remember-me"
+                  class="w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green focus:ring-offset-0 cursor-pointer transition-colors"
+                />
+                <span
+                  class="ml-2 text-sm text-gray-600 group-hover:text-gray-800 transition-colors"
+                  >Remember me</span
+                >
+              </label>
+              <a
+                href="#"
+                class="text-sm font-semibold text-brand-green hover:text-brand-orange transition-colors duration-200 outline-none focus:underline"
+              >
+                Forgot Password?
+              </a>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              id="submit-btn"
+              class="btn-ripple w-full py-3.5 px-6 bg-brand-green hover:bg-gradient-to-r hover:from-brand-green hover:to-brand-orange text-white font-semibold text-sm rounded-xl shadow-lg shadow-brand-green/25 hover:shadow-brand-orange/30 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:transform-none"
+            >
+              <span id="btn-text">Sign In</span>
+              <svg
+                id="btn-spinner"
+                class="hidden w-5 h-5 animate-spin-slow"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <svg
+                id="btn-success"
+                class="hidden w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                stroke-width="2.5"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4.5 12.75l6 6 9-13.5"
+                />
+              </svg>
+            </button>
+          </form>
+
+          <!-- Footer -->
+          <div class="mt-10 text-center">
+            <p class="text-xs text-gray-400">
+              &copy; 2026 Sambethel Superstore
+            </p>
+            <p class="text-xs text-gray-300 mt-1">Shopping and Smiling</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script src="/login.js?v=5" defer></script>
+      <script src="/site-ui.js?v=1" defer></script>
+</body>
+</html>

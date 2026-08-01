@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Stock Valuation Report for Sambethel Superstore" />
+  <title>Stock Valuation Report | Sambethel Superstore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/accounting.css?v=2" />
+  <script src="/accounting-common.js" defer></script>
+  <script src="/stock-report.js?v=2" defer></script>
+  <link rel="stylesheet" href="/notifications.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/notifications.js" defer></script>
+    <link rel="stylesheet" href="/site-theme.css?v=1" />
+</head>
+<body class="accounting-page">
+  <div class="dashboard-shell">
+    
+      
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__brand">
+    <img src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png" alt="Sambethel Superstore" class="sidebar__logo" />
+    <div class="sidebar__brand-copy"><strong>Sambethel</strong><span>Superstore</span></div>
+    <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button>
+  </div>
+  <nav class="sidebar__nav">
+    <p class="sidebar__section-label">Workspace</p>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-8Z"/></svg>Home</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/dashboard">Dashboard overview</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Sales</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/pos">POS</a><a class="nav-link" href="/sales-history">Sales history</a></div></div>
+    <div class="nav-group " id="inventory-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v9"/></svg>Inventory</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/purchase-invoices">Purchase invoices</a><a class="nav-link" href="/products">Products</a><a class="nav-link" href="/unit-conversions">Carton & piece conversion</a><a class="nav-link" href="/stock-movements">Stock movements</a></div></div>
+    <div class="nav-group " id="expense-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"/></svg>Expenses</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/expenses">Expense register</a></div></div>
+    <div class="nav-group is-open" id="financial-navigation">
+<button class="nav-group__trigger" type="button" aria-expanded="true">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z"/></svg>Reports</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/reports">Profit & loss</a><a class="nav-link is-active" href="/stock-report" aria-current="page">Stock valuation</a></div></div>
+    <div class="nav-group " data-admin-navigation hidden>
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>Administration</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/user-management">User management</a><a class="nav-link" href="/human-resource">Human resource</a></div></div>
+    <div class="nav-group " >
+<button class="nav-group__trigger" type="button" aria-expanded="false">
+<span class="nav-group__label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg>Communication</span>
+<svg class="nav-group__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+</button><div class="nav-group__menu"><a class="nav-link" href="/chat">Staff chat</a></div></div>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__user"><div class="avatar" id="sidebar-avatar">SB</div><div><strong id="sidebar-user-name">Loading user…</strong><span id="sidebar-user-role">Checking access…</span></div></div>
+    <button class="logout-button" id="logout-button" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    
+    
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button mobile-menu-button" id="open-sidebar" type="button" aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">Inventory reports</p>
+              <h1>Stock valuation</h1>
+            </div>
+          </div>
+          <div class="topbar__actions">
+            <div class="location-chip">
+              <span class="location-chip__dot"></span>
+              <span id="page-location-label">All accessible locations</span>
+            </div>
+          </div>
+        </header>
+    
+      <section class="accounting-content">
+        <div class="accounting-heading">
+          <div><p class="eyebrow" id="current-date"></p><h2>Stock valuation report</h2><p>View physical, reserved and available stock together with value at weighted average cost, value at selling price, potential profit and margin by location.</p></div>
+          <div class="accounting-actions"><button class="accounting-button" id="stock-print" type="button">Print</button><button class="accounting-button orange" id="stock-export-pdf" type="button">Export PDF</button><button class="accounting-button primary" id="stock-export-excel" type="button">Export Excel</button></div>
+        </div>
+
+        <section class="accounting-panel">
+          <form class="accounting-filters" id="stock-filter-form">
+            <label class="accounting-field search-wide"><span>Search</span><input id="stock-search" type="search" placeholder="Product, SKU, barcode, category or brand" /></label>
+            <label class="accounting-field"><span>Location</span><select id="stock-location"><option value="">All locations</option></select></label>
+            <label class="accounting-field"><span>Category</span><select id="stock-category"><option value="">All categories</option></select></label>
+            <label class="accounting-field"><span>Stock status</span><select id="stock-status"><option value="">All stock</option><option value="in_stock">In stock</option><option value="low_stock">Low stock</option><option value="out_of_stock">Out of stock</option></select></label>
+            <button class="accounting-button primary" type="submit">Generate report</button>
+          </form>
+        </section>
+
+        <section class="accounting-summary-grid">
+          <article class="accounting-summary-card"><span>Stock value at cost</span><strong id="stock-cost-value">₦0.00</strong><small>Physical quantity × weighted average cost.</small></article>
+          <article class="accounting-summary-card"><span>Stock value at selling price</span><strong id="stock-selling-value">₦0.00</strong><small>Potential sales value of physical stock.</small></article>
+          <article class="accounting-summary-card highlight"><span>Potential profit</span><strong id="stock-profit-value">₦0.00</strong><small id="stock-margin">0.00% potential margin</small></article>
+          <article class="accounting-summary-card"><span>Available quantity</span><strong id="stock-available-quantity">0</strong><small id="stock-quantity-detail">0 physical; 0 reserved</small></article>
+        </section>
+
+        <p class="accounting-result-note" id="stock-result-note"></p>
+
+        <section class="accounting-panel">
+          <div class="accounting-tabs">
+            <button class="accounting-tab active" data-stock-tab="products" type="button">Product detail</button>
+            <button class="accounting-tab" data-stock-tab="locations" type="button">By location</button>
+            <button class="accounting-tab" data-stock-tab="categories" type="button">By category</button>
+          </div>
+          <div class="accounting-table-wrap" id="stock-products-panel">
+            <table class="accounting-table"><thead><tr><th>Location</th><th>Product</th><th>SKU</th><th>Category</th><th class="numeric">Physical</th><th class="numeric">Reserved</th><th class="numeric">Available</th><th class="numeric">Average cost</th><th class="numeric">Selling price</th><th class="numeric">Cost value</th><th class="numeric">Selling value</th><th class="numeric">Potential profit</th><th class="numeric">Margin</th></tr></thead><tbody id="stock-products-body"></tbody></table>
+          </div>
+          <div class="accounting-table-wrap" id="stock-locations-panel" hidden>
+            <table class="accounting-table"><thead><tr><th>Location</th><th class="numeric">Physical quantity</th><th class="numeric">Cost value</th><th class="numeric">Selling value</th><th class="numeric">Potential profit</th><th class="numeric">Margin</th></tr></thead><tbody id="stock-locations-body"></tbody></table>
+          </div>
+          <div class="accounting-table-wrap" id="stock-categories-panel" hidden>
+            <table class="accounting-table"><thead><tr><th>Category</th><th class="numeric">Physical quantity</th><th class="numeric">Cost value</th><th class="numeric">Selling value</th><th class="numeric">Potential profit</th><th class="numeric">Margin</th></tr></thead><tbody id="stock-categories-body"></tbody></table>
+          </div>
+        </section>
+      </section>
+      </main>
+  </div>
+  <div class="accounting-toast" id="accounting-toast" hidden></div>
+    <script src="/site-ui.js?v=1" defer></script>
+</body>
+</html>

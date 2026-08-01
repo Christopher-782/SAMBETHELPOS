@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Sambethel POS</title>
+  <link rel="stylesheet" href="/pos.css?v=5" />
+  <script src="/pos.js?v=5" defer></script>
+  <link rel="stylesheet" href="/notifications.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/notifications.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/site-theme.css?v=1" />
+</head>
+<body>
+  <div class="pos-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <a href="/dashboard" class="brand-logo-link" aria-label="Back to dashboard">
+          <img
+            class="brand-logo"
+            src="https://res.cloudinary.com/deoqw88yb/image/upload/v1785073768/cropped-Sambethel-favicon-180x180_lctk8f.png"
+            alt="Sambethel Superstore logo"
+            width="46"
+            height="46"
+          />
+        </a>
+        <div>
+          <h1>Sambethel POS</h1>
+          <p>Fast, secure checkout</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="location-control" for="locationSelect">
+          <span>Location</span>
+          <select id="locationSelect" aria-label="Select selling location">
+            <option value="">Loading locations...</option>
+          </select>
+        </label>
+
+        <div class="operator-chip" title="Signed-in operator">
+          <span class="operator-avatar" id="operatorAvatar">··</span>
+          <span>
+            <strong id="operatorName">Loading user…</strong>
+            <small id="operatorRole">Checking access…</small>
+          </span>
+        </div>
+
+        <a class="dashboard-link" href="/dashboard" aria-label="Open dashboard">Dashboard</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="sale-panel" aria-label="Product catalogue and current sale">
+        <div class="sale-panel-header">
+          <div>
+            <p class="eyebrow">Current transaction</p>
+            <h2>New sale</h2>
+          </div>
+          <div class="sale-header-meta">
+            <span class="walk-in-chip">Walk-in customer</span>
+            <span class="cart-count" id="cartCount">0 items</span>
+          </div>
+        </div>
+
+        <div class="product-finder">
+          <div class="finder-heading">
+            <div>
+              <span class="finder-label">Product search</span>
+              <small id="productCount">0 products</small>
+            </div>
+            <button
+              class="icon-button"
+              id="refreshProductsButton"
+              type="button"
+              aria-label="Refresh products"
+              title="Refresh products"
+            >
+              ↻
+            </button>
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="productSearch"
+              type="search"
+              autocomplete="off"
+              placeholder="Enter product name, SKU or scan barcode"
+              aria-label="Search products"
+            />
+            <kbd>F2</kbd>
+          </div>
+<div id="catalogState" class="catalog-state hidden" role="status"></div>
+          <div id="productGrid" class="product-results" aria-label="Product search results"></div>
+        </div>
+
+        <div class="cart-table-shell">
+          <div class="cart-table-header" aria-hidden="true">
+            <span>Product</span>
+            <span>Quantity</span>
+            <span>Subtotal</span>
+            <span class="action-heading">×</span>
+          </div>
+
+          <div class="cart-body">
+            <div id="emptyCart" class="empty-cart">
+              <div class="empty-cart-icon">🛒</div>
+              <h3>Your cart is empty</h3>
+              <p>Search for a product or scan a barcode to begin.</p>
+            </div>
+
+            <div id="cartItems" class="cart-items hidden"></div>
+          </div>
+
+          <div class="cart-table-footer">
+            <div>
+              <span>Items</span>
+              <strong id="cartItemsQuantity">0</strong>
+            </div>
+            <div>
+              <span>Cart total</span>
+              <strong id="cartTableTotal">₦0.00</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="checkout-panel" aria-label="Payment and checkout">
+        <div class="checkout-header">
+          <div>
+            <p class="eyebrow">Checkout</p>
+            <h2>Payment</h2>
+          </div>
+          <span class="secure-badge">Secure</span>
+        </div>
+
+        <div class="checkout-scroll-area">
+          <div class="customer-section">
+            <details>
+              <summary>Customer details <span>Optional</span></summary>
+              <div class="customer-fields">
+                <label>
+                  Customer name
+                  <input id="customerName" type="text" maxlength="100" placeholder="Enter customer name" />
+                </label>
+                <label>
+                  Phone number
+                  <input id="customerPhone" type="tel" maxlength="30" placeholder="0800 000 0000" />
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <div class="totals-card">
+            <div class="total-line">
+              <span>Subtotal</span>
+              <strong id="subtotalValue">₦0.00</strong>
+            </div>
+
+            <label class="discount-line">
+              <span>Discount</span>
+              <div class="money-input">
+                <span>₦</span>
+                <input id="discountInput" type="number" min="0" step="0.01" value="0" inputmode="decimal" />
+              </div>
+            </label>
+
+            <div class="total-line grand-total">
+              <span>Total</span>
+              <strong id="grandTotalValue">₦0.00</strong>
+            </div>
+          </div>
+
+          <div class="payment-section">
+            <div class="section-label-row">
+              <span>Payment method</span>
+              <small>Select one</small>
+            </div>
+
+            <div class="payment-methods" id="paymentMethods">
+              <button type="button" class="payment-method active" data-method="cash"><span>Cash</span></button>
+              <button type="button" class="payment-method" data-method="transfer"><span>Transfer</span></button>
+              <button type="button" class="payment-method" data-method="card"><span>Card</span></button>
+            </div>
+
+            <label class="payment-field" id="amountPaidField">
+              Amount received
+              <div class="money-input large">
+                <span>₦</span>
+                <input id="amountPaidInput" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal" />
+              </div>
+            </label>
+
+            <label class="payment-field hidden" id="paymentReferenceField">
+              Payment reference
+              <input id="paymentReferenceInput" type="text" maxlength="100" placeholder="Transaction reference" />
+            </label>
+
+            <div class="change-row" id="changeRow">
+              <span>Change due</span>
+              <strong id="changeValue">₦0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="cart-actions">
+          <button id="clearCartButton" class="secondary-button" type="button" disabled>Clear</button>
+          <button id="completeSaleButton" class="primary-button" type="button" disabled>
+            <span id="completeSaleLabel">Complete sale</span>
+            <kbd>F4</kbd>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close receipt">×</button>
+      <div class="success-mark">✓</div>
+      <p class="eyebrow">Payment successful</p>
+      <h2 id="receiptTitle">Sale completed</h2>
+      <p class="modal-copy">The transaction has been saved and stock has been updated.</p>
+
+      <div id="receiptSummary" class="receipt-summary"></div>
+
+      <div class="modal-actions">
+        <button id="printReceiptButton" class="secondary-button" type="button">Print receipt</button>
+        <button id="newSaleButton" class="primary-button" type="button">Start new sale</button>
+      </div>
+    </div>
+  </div>
+    <script src="/site-ui.js?v=1" defer></script>
+</body>
+</html>
