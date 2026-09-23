@@ -1036,7 +1036,7 @@
     }
     popup.document.write(`<!doctype html><html><head><title>${escapeHtml(title)}</title><style>
       @page{size:A4;margin:14mm}body{font-family:Arial,sans-serif;color:#111;font-size:11px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:4px 0 16px}.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.meta div{border:1px solid #ddd;padding:8px}.meta span{display:block;color:#666;font-size:9px;text-transform:uppercase;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:8px;border:1px solid #ccc;text-align:left}th{background:#f3f4f6}.footer{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:60px}.signature{border-top:1px solid #111;padding-top:6px;margin-top:40px}@media print{button{display:none}}
-    </style></head><body><h1>Sambethel Superstore</h1><h2>${escapeHtml(title)}</h2>${body}</body></html>`);
+    </style></head><body><h1>Supermarket</h1><h2>${escapeHtml(title)}</h2>${body}</body></html>`);
     popup.document.close();
     popup.focus();
     popup.print();

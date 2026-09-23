@@ -344,7 +344,7 @@
 
     win.document.write(`<!doctype html><html><head><title>${A.escapeHtml(
       expense.expenseNumber,
-    )}</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#076832}.row{display:flex;justify-content:space-between;padding:9px;border-bottom:1px solid #ddd}.total{font-size:20px;font-weight:bold;background:#eaf8f0}</style></head><body><h1>Sambethel Superstore</h1><h2>Expense Record ${A.escapeHtml(
+    )}</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#076832}.row{display:flex;justify-content:space-between;padding:9px;border-bottom:1px solid #ddd}.total{font-size:20px;font-weight:bold;background:#eaf8f0}</style></head><body><h1>Supermarket</h1><h2>Expense Record ${A.escapeHtml(
       expense.expenseNumber,
     )}</h2><div class="row"><span>Date</span><b>${A.date(
       expense.expenseDate,

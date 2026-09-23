@@ -984,7 +984,7 @@
     popup.document
       .write(`<!doctype html><html><head><title>${escapeHtml(title)}</title><style>
       body{font-family:Arial,sans-serif;color:#111;padding:24px;font-size:12px}h1{font-size:20px;margin:0 0 6px}.meta{color:#555;margin-bottom:18px}table{width:100%;border-collapse:collapse}th,td{padding:8px;border:1px solid #ddd;text-align:left}th{background:#f3f4f6}strong{font-weight:700}@media print{body{padding:0}}
-    </style></head><body><h1>Sambethel Superstore</h1><div class="meta">${escapeHtml(title)} · Printed ${escapeHtml(formatDate(new Date()))}</div>${body}</body></html>`);
+    </style></head><body><h1>Supermarket</h1><div class="meta">${escapeHtml(title)} · Printed ${escapeHtml(formatDate(new Date()))}</div>${body}</body></html>`);
     popup.document.close();
     popup.focus();
     popup.print();

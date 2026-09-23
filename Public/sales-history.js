@@ -1386,9 +1386,9 @@
           </style>
         </head>
         <body>
-          <img class="logo" src="${LOGO_URL}" alt="Sambethel" />
+          <img class="logo" src="${LOGO_URL}" alt="Supermarket" />
           <div class="centre">
-            <h1>Sambethel Superstore</h1>
+            <h1>Supermarket</h1>
             <p>${escapeHtml(sale.location?.name || "")}</p>
             <p class="muted">${escapeHtml(sale.location?.address || "")}</p>
           </div>

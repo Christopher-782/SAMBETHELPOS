@@ -475,7 +475,7 @@
 
   function settings() {
     return {
-      businessName: elements.businessName.value.trim() || "Sambethel Superstore",
+      businessName: elements.businessName.value.trim() || "Supermarket",
       priceMode: elements.priceMode.value,
       showProductName: elements.showProductName.checked,
       showBusinessName: elements.showBusinessName.checked,
@@ -593,7 +593,7 @@
       return;
     }
 
-    popup.document.write(`<!doctype html><html><head><title>Sambethel Price Labels</title><link rel="stylesheet" href="/price-labels.css" /><style>@page{size:A4;margin:5mm}body{margin:0;background:#fff;font-family:Arial,sans-serif}.price-label-page{box-shadow:none;page-break-after:always}.price-label-page:last-child{page-break-after:auto}</style></head><body>${pagesHtml(labels)}</body></html>`);
+    popup.document.write(`<!doctype html><html><head><title>Supermarket Price Labels</title><link rel="stylesheet" href="/price-labels.css" /><style>@page{size:A4;margin:5mm}body{margin:0;background:#fff;font-family:Arial,sans-serif}.price-label-page{box-shadow:none;page-break-after:always}.price-label-page:last-child{page-break-after:auto}</style></head><body>${pagesHtml(labels)}</body></html>`);
     popup.document.close();
     popup.focus();
     setTimeout(() => popup.print(), 250);

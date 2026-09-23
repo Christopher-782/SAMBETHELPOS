@@ -77,7 +77,7 @@ async function listAllUsers(supabase) {
 async function ensureLocation(supabase) {
   const payload = {
     code: String(process.env.INITIAL_LOCATION_CODE || "SS-OGBA").trim().toUpperCase(),
-    name: String(process.env.INITIAL_LOCATION_NAME || "Sambethel Superstore Ogba").trim(),
+    name: String(process.env.INITIAL_LOCATION_NAME || "Supermarket Ogba").trim(),
     type: String(process.env.INITIAL_LOCATION_TYPE || "Superstore").trim(),
     address: String(process.env.INITIAL_LOCATION_ADDRESS || "7 Thomas Salako Street, Ogba, Lagos").trim(),
     region: String(process.env.INITIAL_LOCATION_REGION || "Lagos").trim(),

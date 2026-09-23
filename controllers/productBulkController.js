@@ -92,7 +92,7 @@ function styleHeader(row,color="0B6B3A"){row.font={bold:true,color:{argb:"FFFFFF
 function autoWidth(sheet,max=34){sheet.columns.forEach(col=>{let width=12;col.eachCell({includeEmpty:true},cell=>{width=Math.max(width,String(cell.value??"").length+2)});col.width=Math.min(width,max);});}
 
 async function downloadImportTemplate(req,res,next){
-  try{const scope=await locationScope(req.user);const workbook=new ExcelJS.Workbook();workbook.creator="Sambethel POS";const sheet=workbook.addWorksheet("Products Upload",{views:[{state:"frozen",ySplit:1,xSplit:2}]});sheet.addRow(HEADERS);styleHeader(sheet.getRow(1),"101828");for(let i=0;i<100;i++)sheet.addRow(Array(HEADERS.length).fill(""));[2,3,4,5,6,7,16].forEach(c=>sheet.getColumn(c).numFmt="@");sheet.getColumn(12).numFmt='"₦"#,##0.00';sheet.getColumn(13).numFmt='"₦"#,##0.00';autoWidth(sheet);const ref=workbook.addWorksheet("Reference Lists");ref.addRow(["Supported Units","Active Values"]);styleHeader(ref.getRow(1),"101828");PRODUCT_UNITS.forEach((u,i)=>ref.getCell(i+2,1).value=u);ref.getCell("B2").value="TRUE";ref.getCell("B3").value="FALSE";const loc=workbook.addWorksheet("Locations");loc.addRow(["initialLocationId","locationCode","locationName","locationType","region"]);styleHeader(loc.getRow(1));scope.locations.forEach(l=>loc.addRow([l._id||l.id,l.code,l.name,l.type,l.region]));autoWidth(loc,40);res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition",'attachment; filename="SAMBETHEL_POS_Product_Import_Template.xlsx"');res.setHeader("Cache-Control","private, no-store");await workbook.xlsx.write(res);res.end();}catch(error){next(error);}
+  try{const scope=await locationScope(req.user);const workbook=new ExcelJS.Workbook();workbook.creator="Supermarket POS";const sheet=workbook.addWorksheet("Products Upload",{views:[{state:"frozen",ySplit:1,xSplit:2}]});sheet.addRow(HEADERS);styleHeader(sheet.getRow(1),"101828");for(let i=0;i<100;i++)sheet.addRow(Array(HEADERS.length).fill(""));[2,3,4,5,6,7,16].forEach(c=>sheet.getColumn(c).numFmt="@");sheet.getColumn(12).numFmt='"₦"#,##0.00';sheet.getColumn(13).numFmt='"₦"#,##0.00';autoWidth(sheet);const ref=workbook.addWorksheet("Reference Lists");ref.addRow(["Supported Units","Active Values"]);styleHeader(ref.getRow(1),"101828");PRODUCT_UNITS.forEach((u,i)=>ref.getCell(i+2,1).value=u);ref.getCell("B2").value="TRUE";ref.getCell("B3").value="FALSE";const loc=workbook.addWorksheet("Locations");loc.addRow(["initialLocationId","locationCode","locationName","locationType","region"]);styleHeader(loc.getRow(1));scope.locations.forEach(l=>loc.addRow([l._id||l.id,l.code,l.name,l.type,l.region]));autoWidth(loc,40);res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition",'attachment; filename="SUPERMARKET_POS_Product_Import_Template.xlsx"');res.setHeader("Cache-Control","private, no-store");await workbook.xlsx.write(res);res.end();}catch(error){next(error);}
 }
 
 const ACTIVE_IMPORT_STATUSES = new Set(["queued", "validating", "processing", "finalizing"]);
@@ -501,7 +501,7 @@ async function downloadProductImportErrors(req, res, next) {
     }
     const content = `\uFEFF${["row,sku,name,error", ...allErrors.map((item) => [item.row_number, item.sku, item.name, item.message].map(csvCell).join(","))].join("\r\n")}`;
     res.setHeader("Content-Type", "text/csv;charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="SAMBETHEL_${row.import_number}_Errors.csv"`);
+    res.setHeader("Content-Disposition", `attachment; filename="SUPERMARKET_${row.import_number}_Errors.csv"`);
     return res.send(content);
   } catch (error) { return next(error); }
 }
@@ -582,7 +582,7 @@ async function exportProducts(req, res, next) {
         ...rows.map((row) => headers.map((header) => csvCell(row[header])).join(",")),
       ].join("\r\n")}`;
       res.setHeader("Content-Type", "text/csv;charset=utf-8");
-      res.setHeader("Content-Disposition", 'attachment; filename="SAMBETHEL_Products_Export.csv"');
+      res.setHeader("Content-Disposition", 'attachment; filename="SUPERMARKET_Products_Export.csv"');
       return res.send(content);
     }
 
@@ -593,7 +593,7 @@ async function exportProducts(req, res, next) {
     rows.forEach((row) => sheet.addRow(headers.map((header) => row[header])));
     autoWidth(sheet, 36);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", 'attachment; filename="SAMBETHEL_Products_Export.xlsx"');
+    res.setHeader("Content-Disposition", 'attachment; filename="SUPERMARKET_Products_Export.xlsx"');
     await workbook.xlsx.write(res);
     return res.end();
   } catch (error) {

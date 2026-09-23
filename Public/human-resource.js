@@ -520,7 +520,7 @@
 
     win.document.write(`<!doctype html><html><head><title>${A.escapeHtml(
       person.staffNumber,
-    )}</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#076832}.head{display:flex;gap:22px;align-items:start}.photo{width:120px;height:145px;object-fit:cover;border:1px solid #ccc}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.item{padding:9px;border:1px solid #ddd}.item span{display:block;color:#666;font-size:11px}.item b{display:block;margin-top:4px}</style></head><body><h1>Sambethel Superstore</h1><h2>Staff Profile</h2><div class="head">${
+    )}</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1{color:#076832}.head{display:flex;gap:22px;align-items:start}.photo{width:120px;height:145px;object-fit:cover;border:1px solid #ccc}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.item{padding:9px;border:1px solid #ddd}.item span{display:block;color:#666;font-size:11px}.item b{display:block;margin-top:4px}</style></head><body><h1>Supermarket</h1><h2>Staff Profile</h2><div class="head">${
       person.passportUrl
         ? `<img class="photo" src="${A.escapeHtml(person.passportUrl)}">`
         : ""

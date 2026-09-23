@@ -443,9 +443,9 @@ async function exportProfitLossExcel(req, res, next) {
   try {
     const report = await buildProfitLossData(req, { includeAllProducts: true });
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "SAMBETHELPOS";
+    workbook.creator = "SUPERMARKETPOS";
     const statement = workbook.addWorksheet("Profit and Loss");
-    statement.addRow(["SAMBETHEL SUPERSTORES LIMITED"]);
+    statement.addRow(["SUPERMARKET"]);
     statement.addRow(["Statement of Profit or Loss"]);
     statement.addRow([report.locationLabel]);
     statement.addRow([`${report.period.dateFrom} to ${report.period.dateTo}`]);
@@ -476,7 +476,7 @@ async function exportProfitLossExcel(req, res, next) {
     autoWidth(expenses, 42);
 
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", 'attachment; filename="SAMBETHEL_Profit_and_Loss.xlsx"');
+    res.setHeader("Content-Disposition", 'attachment; filename="SUPERMARKET_Profit_and_Loss.xlsx"');
     await workbook.xlsx.write(res);
     return res.end();
   } catch (error) {
@@ -495,7 +495,7 @@ async function exportStockValuationExcel(req, res, next) {
     [9,10,11,12,13].forEach((c) => { sheet.getColumn(c).numFmt = '₦#,##0.00;[Red]-₦#,##0.00'; });
     autoWidth(sheet, 42);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", 'attachment; filename="SAMBETHEL_Stock_Valuation.xlsx"');
+    res.setHeader("Content-Disposition", 'attachment; filename="SUPERMARKET_Stock_Valuation.xlsx"');
     await workbook.xlsx.write(res);
     return res.end();
   } catch (error) {
@@ -516,7 +516,7 @@ function setupPdf(res, filename) {
 }
 
 function pdfHeading(doc, title, subtitle) {
-  doc.font("Helvetica-Bold").fontSize(16).text("SAMBETHEL SUPERSTORES LIMITED", { align: "center" });
+  doc.font("Helvetica-Bold").fontSize(16).text("SUPERMARKET", { align: "center" });
   doc.moveDown(0.25).fontSize(13).text(title, { align: "center" });
   doc.moveDown(0.25).font("Helvetica").fontSize(9).text(subtitle, { align: "center" });
   doc.moveDown();
@@ -525,7 +525,7 @@ function pdfHeading(doc, title, subtitle) {
 async function exportProfitLossPdf(req, res, next) {
   try {
     const report = await buildProfitLossData(req);
-    const doc = setupPdf(res, "SAMBETHEL_Profit_and_Loss.pdf");
+    const doc = setupPdf(res, "SUPERMARKET_Profit_and_Loss.pdf");
     pdfHeading(doc, "Statement of Profit or Loss", `${report.locationLabel} | ${report.period.dateFrom} to ${report.period.dateTo}`);
     const S = report.summary;
     const lines = [
@@ -550,7 +550,7 @@ async function exportProfitLossPdf(req, res, next) {
 async function exportStockValuationPdf(req, res, next) {
   try {
     const report = await loadStockRows(req);
-    const doc = setupPdf(res, "SAMBETHEL_Stock_Valuation.pdf");
+    const doc = setupPdf(res, "SUPERMARKET_Stock_Valuation.pdf");
     pdfHeading(doc, "Inventory Valuation Report", `${report.locationLabel} | Generated ${new Date(report.generatedAt).toLocaleString("en-NG")}`);
     doc.font("Helvetica-Bold").fontSize(10).text(`Cost value: ${pdfMoney(report.summary.costValue)}`);
     doc.text(`Selling value: ${pdfMoney(report.summary.sellingValue)}`);

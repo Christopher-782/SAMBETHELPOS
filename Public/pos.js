@@ -1046,7 +1046,7 @@ async function completeSale() {
 }
 
 function showReceipt(sale, fallbackTotals) {
-  const location = sale?.location?.name || state.locations.find((item) => String(item._id) === String(state.locationId))?.name || "Sambethel";
+  const location = sale?.location?.name || state.locations.find((item) => String(item._id) === String(state.locationId))?.name || "Supermarket";
   const total = sale?.grandTotal ?? fallbackTotals.grandTotal;
   const paid = sale?.amountPaid ?? fallbackTotals.amountPaid;
   const change = sale?.changeDue ?? fallbackTotals.change;
@@ -1082,7 +1082,7 @@ function printReceipt() {
     return;
   }
 
-  const locationName = sale.location?.name || "Sambethel";
+  const locationName = sale.location?.name || "Supermarket";
   const locationAddress = sale.location?.address || "";
   const items = Array.isArray(sale.items) ? sale.items : [];
   const cashier = sale.addedBy
@@ -1140,8 +1140,8 @@ function printReceipt() {
         </style>
       </head>
       <body>
-        <img class="logo" src="${escapeHtml(BRAND_LOGO_URL)}" alt="Sambethel logo" />
-        <h1>Sambethel Superstore</h1>
+        <img class="logo" src="${escapeHtml(BRAND_LOGO_URL)}" alt="Supermarket logo" />
+        <h1>Supermarket</h1>
         <p>${escapeHtml(locationName)}</p>
         ${locationAddress ? `<p class="muted">${escapeHtml(locationAddress)}</p>` : ""}
 
