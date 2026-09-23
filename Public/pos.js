@@ -221,12 +221,12 @@ function applyDiscountAccess() {
 async function request(url, options = {}) {
   const response = await fetch(url, {
     credentials: "include",
+    ...options,
     headers: {
       Accept: "application/json",
       ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
+      ...(options.headers || {}),
     },
-    ...options,
   });
 
   let payload = null;

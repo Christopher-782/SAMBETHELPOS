@@ -452,23 +452,85 @@
     return `<span class="inventory-badge inventory-badge--${className}">${escapeHtml(status || "unknown")}</span>`;
   }
 
-  function transferActions(transfer) {
+  function transferActionButtons(transfer) {
     const actions = transfer.actions || {};
     return `
-      <details class="inventory-actions">
-        <summary>Actions⌄</summary>
-        <div class="inventory-actions__menu">
-          <button type="button" data-transfer-action="view" data-transfer-id="${escapeHtml(transfer._id)}">View details</button>
-          ${actions.canEdit ? `<button type="button" data-transfer-action="edit" data-transfer-id="${escapeHtml(transfer._id)}">Edit pending transfer</button>` : ""}
-          <button type="button" data-transfer-action="print" data-transfer-id="${escapeHtml(transfer._id)}">Print transfer</button>
-          ${actions.canAccept ? `<button type="button" data-transfer-action="accept" data-transfer-id="${escapeHtml(transfer._id)}">Accept incoming stock</button>` : ""}
-          ${actions.canReject ? `<button type="button" data-transfer-action="reject" data-transfer-id="${escapeHtml(transfer._id)}" class="is-danger">Reject incoming stock</button>` : ""}
-          ${actions.canCancel ? `<button type="button" data-transfer-action="cancel" data-transfer-id="${escapeHtml(transfer._id)}" class="is-danger">Cancel transfer</button>` : ""}
-        </div>
-      </details>`;
+      <button type="button" data-transfer-action="view" data-transfer-id="${escapeHtml(transfer._id)}">View details</button>
+      ${actions.canEdit ? `<button type="button" data-transfer-action="edit" data-transfer-id="${escapeHtml(transfer._id)}">Edit pending transfer</button>` : ""}
+      <button type="button" data-transfer-action="print" data-transfer-id="${escapeHtml(transfer._id)}">Print transfer</button>
+      ${actions.canAccept ? `<button type="button" data-transfer-action="accept" data-transfer-id="${escapeHtml(transfer._id)}">Accept incoming stock</button>` : ""}
+      ${actions.canReject ? `<button type="button" data-transfer-action="reject" data-transfer-id="${escapeHtml(transfer._id)}" class="is-danger">Reject incoming stock</button>` : ""}
+      ${actions.canCancel ? `<button type="button" data-transfer-action="cancel" data-transfer-id="${escapeHtml(transfer._id)}" class="is-danger">Cancel transfer</button>` : ""}`;
+  }
+
+  function transferActions(transfer) {
+    return `
+      <div class="inventory-actions">
+        <button
+          type="button"
+          class="inventory-actions__trigger"
+          data-transfer-menu-trigger
+          data-transfer-id="${escapeHtml(transfer._id)}"
+          aria-haspopup="menu"
+          aria-expanded="false"
+        >Actions⌄</button>
+      </div>`;
+  }
+
+  function closeTransferActionMenu() {
+    document.querySelectorAll("[data-transfer-menu-trigger][aria-expanded='true']").forEach((trigger) => {
+      trigger.setAttribute("aria-expanded", "false");
+    });
+    document.querySelector(".inventory-actions__menu--floating")?.remove();
+  }
+
+  function positionTransferActionMenu(menu, trigger) {
+    const gap = 6;
+    const edge = 8;
+    const triggerRect = trigger.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const menuWidth = menuRect.width || 185;
+    const menuHeight = menuRect.height || 120;
+
+    let left = triggerRect.left;
+    if (left + menuWidth > window.innerWidth - edge) {
+      left = window.innerWidth - menuWidth - edge;
+    }
+    left = Math.max(edge, left);
+
+    const roomBelow = window.innerHeight - triggerRect.bottom - gap - edge;
+    const roomAbove = triggerRect.top - gap - edge;
+    let top;
+
+    if (roomBelow >= menuHeight || roomBelow >= roomAbove) {
+      top = triggerRect.bottom + gap;
+    } else {
+      top = triggerRect.top - menuHeight - gap;
+    }
+
+    top = Math.max(edge, Math.min(top, window.innerHeight - menuHeight - edge));
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+  }
+
+  function openTransferActionMenu(trigger, transfer) {
+    const existing = document.querySelector(".inventory-actions__menu--floating");
+    const sameTransfer = existing?.dataset.transferId === String(transfer._id);
+    closeTransferActionMenu();
+    if (sameTransfer) return;
+
+    const menu = document.createElement("div");
+    menu.className = "inventory-actions__menu inventory-actions__menu--floating";
+    menu.dataset.transferId = String(transfer._id);
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = transferActionButtons(transfer);
+    document.body.appendChild(menu);
+    trigger.setAttribute("aria-expanded", "true");
+    positionTransferActionMenu(menu, trigger);
   }
 
   function renderTransfers() {
+    closeTransferActionMenu();
     elements.transferEmpty.hidden = state.transfers.length > 0;
     elements.transferTableBody.hidden = state.transfers.length === 0;
     elements.transferTableBody.innerHTML = state.transfers
@@ -1078,19 +1140,44 @@
       renderTransferLines();
     });
 
-    elements.transferTableBody.addEventListener("click", async (event) => {
-      const button = event.target.closest("[data-transfer-action]");
-      if (!button) return;
-      button.closest("details")?.removeAttribute("open");
-      try {
-        await performTransferAction(
-          button.dataset.transferAction,
-          button.dataset.transferId,
-        );
-      } catch (error) {
-        showToast(error.message, "error");
+    elements.transferTableBody.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-transfer-menu-trigger]");
+      if (!trigger) return;
+
+      event.stopPropagation();
+      const transfer = state.transfers.find(
+        (item) => String(item._id) === String(trigger.dataset.transferId),
+      );
+      if (!transfer) return;
+      openTransferActionMenu(trigger, transfer);
+    });
+
+    document.addEventListener("click", async (event) => {
+      const button = event.target.closest(
+        ".inventory-actions__menu--floating [data-transfer-action]",
+      );
+      if (button) {
+        const action = button.dataset.transferAction;
+        const transferId = button.dataset.transferId;
+        closeTransferActionMenu();
+        try {
+          await performTransferAction(action, transferId);
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+        return;
+      }
+
+      if (
+        !event.target.closest("[data-transfer-menu-trigger]") &&
+        !event.target.closest(".inventory-actions__menu--floating")
+      ) {
+        closeTransferActionMenu();
       }
     });
+
+    window.addEventListener("scroll", closeTransferActionMenu, true);
+    window.addEventListener("resize", closeTransferActionMenu);
 
     elements.detailsActions.addEventListener("click", async (event) => {
       const button = event.target.closest("[data-detail-action]");
@@ -1274,6 +1361,7 @@
 
     window.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
+        closeTransferActionMenu();
         document.querySelectorAll(".inventory-modal:not([hidden])").forEach(closeModal);
       }
     });

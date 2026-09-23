@@ -7,8 +7,10 @@
     productTemplate: "/inventory/products/import-template",
     productImport: "/inventory/products/import",
     productImports: "/inventory/products/imports",
-    productImportStatus: (id) => `/inventory/products/imports/${encodeURIComponent(id)}/status`,
-    productImportErrors: (id) => `/inventory/products/imports/${encodeURIComponent(id)}/errors.csv`,
+    productImportStatus: (id) =>
+      `/inventory/products/imports/${encodeURIComponent(id)}/status`,
+    productImportErrors: (id) =>
+      `/inventory/products/imports/${encodeURIComponent(id)}/errors.csv`,
     productExport: "/inventory/products/export",
     logout: "/logout",
   });
@@ -79,14 +81,18 @@
     importModal: document.getElementById("product-import-modal"),
     importForm: document.getElementById("product-import-form"),
     importFile: document.getElementById("product-import-file"),
-    importDuplicateMode: document.getElementById("product-import-duplicate-mode"),
+    importDuplicateMode: document.getElementById(
+      "product-import-duplicate-mode",
+    ),
     submitImport: document.getElementById("submit-product-import"),
     importProgress: document.getElementById("product-import-progress"),
     importProgressBar: document.getElementById("import-progress-bar"),
     importProgressPercent: document.getElementById("import-progress-percent"),
     importProgressStage: document.getElementById("import-progress-stage"),
     importProgressMessage: document.getElementById("import-progress-message"),
-    importProgressProcessed: document.getElementById("import-progress-processed"),
+    importProgressProcessed: document.getElementById(
+      "import-progress-processed",
+    ),
     importProgressTotal: document.getElementById("import-progress-total"),
     importProgressFile: document.getElementById("import-progress-file"),
     importProgressCounts: document.getElementById("import-progress-counts"),
@@ -204,7 +210,9 @@
         .join("")
         .toUpperCase();
     }
-    return String(user?.username || "IN").slice(0, 2).toUpperCase();
+    return String(user?.username || "IN")
+      .slice(0, 2)
+      .toUpperCase();
   }
 
   function money(value) {
@@ -263,7 +271,9 @@
       : {};
 
     if (!response.ok) {
-      throw new Error(payload.message || `Request failed with status ${response.status}.`);
+      throw new Error(
+        payload.message || `Request failed with status ${response.status}.`,
+      );
     }
 
     return payload?.data || payload;
@@ -473,7 +483,8 @@
       const location = state.locations.find(
         (item) => String(item._id) === String(elements.location.value),
       );
-      elements.activeLocationLabel.textContent = location?.name || "Selected location";
+      elements.activeLocationLabel.textContent =
+        location?.name || "Selected location";
       return;
     }
     elements.activeLocationLabel.textContent = "All accessible locations";
@@ -504,32 +515,107 @@
     return '<span class="inventory-badge inventory-badge--active">Available</span>';
   }
 
+  function productActionButtons(product) {
+    return `
+      <button type="button" data-product-action="view" data-product-id="${escapeHtml(product._id)}">View details</button>
+      <button type="button" data-product-action="edit" data-product-id="${escapeHtml(product._id)}">Edit product</button>
+      <button type="button" data-product-action="adjust" data-product-id="${escapeHtml(product._id)}">Adjust stock</button>
+      <button type="button" data-product-action="history" data-product-id="${escapeHtml(product._id)}">Stock history</button>
+      <button type="button" data-product-action="${product.isActive ? "delete" : "restore"}" data-product-id="${escapeHtml(product._id)}" class="${product.isActive ? "is-danger" : ""}">${product.isActive ? "Delete product" : "Restore product"}</button>`;
+  }
+
   function productActions(product) {
     if (!state.permissions.canManageProducts) return "—";
 
     return `
-      <details class="inventory-actions">
-        <summary>Actions⌄</summary>
-        <div class="inventory-actions__menu">
-          <button type="button" data-product-action="view" data-product-id="${escapeHtml(product._id)}">View details</button>
-          <button type="button" data-product-action="edit" data-product-id="${escapeHtml(product._id)}">Edit product</button>
-          <button type="button" data-product-action="adjust" data-product-id="${escapeHtml(product._id)}">Adjust stock</button>
-          <button type="button" data-product-action="history" data-product-id="${escapeHtml(product._id)}">Stock history</button>
-          <button type="button" data-product-action="${product.isActive ? "delete" : "restore"}" data-product-id="${escapeHtml(product._id)}" class="${product.isActive ? "is-danger" : ""}">${product.isActive ? "Delete product" : "Restore product"}</button>
-        </div>
-      </details>`;
+      <div class="inventory-actions">
+        <button
+          type="button"
+          class="inventory-actions__trigger"
+          data-product-menu-trigger
+          data-product-id="${escapeHtml(product._id)}"
+          aria-haspopup="menu"
+          aria-expanded="false"
+        >Actions⌄</button>
+      </div>`;
+  }
+
+  function closeProductActionMenu() {
+    document
+      .querySelectorAll("[data-product-menu-trigger][aria-expanded='true']")
+      .forEach((trigger) => {
+        trigger.setAttribute("aria-expanded", "false");
+      });
+    document
+      .querySelector(".inventory-actions__menu--floating[data-product-menu]")
+      ?.remove();
+  }
+
+  function positionProductActionMenu(menu, trigger) {
+    const gap = 6;
+    const edge = 8;
+    const triggerRect = trigger.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const menuWidth = menuRect.width || 185;
+    const menuHeight = menuRect.height || 180;
+
+    let left = triggerRect.left;
+    if (left + menuWidth > window.innerWidth - edge) {
+      left = window.innerWidth - menuWidth - edge;
+    }
+    left = Math.max(edge, left);
+
+    const roomBelow = window.innerHeight - triggerRect.bottom - gap - edge;
+    const roomAbove = triggerRect.top - gap - edge;
+    let top;
+
+    if (roomBelow >= menuHeight || roomBelow >= roomAbove) {
+      top = triggerRect.bottom + gap;
+    } else {
+      top = triggerRect.top - menuHeight - gap;
+    }
+
+    top = Math.max(edge, Math.min(top, window.innerHeight - menuHeight - edge));
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+  }
+
+  function openProductActionMenu(trigger, product) {
+    const existing = document.querySelector(
+      ".inventory-actions__menu--floating[data-product-menu]",
+    );
+    const sameProduct = existing?.dataset.productId === String(product._id);
+    closeProductActionMenu();
+    if (sameProduct) return;
+
+    const menu = document.createElement("div");
+    menu.className =
+      "inventory-actions__menu inventory-actions__menu--floating";
+    menu.dataset.productMenu = "true";
+    menu.dataset.productId = String(product._id);
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = productActionButtons(product);
+    document.body.appendChild(menu);
+    trigger.setAttribute("aria-expanded", "true");
+    positionProductActionMenu(menu, trigger);
   }
 
   function renderProducts() {
+    closeProductActionMenu();
     elements.empty.hidden = state.products.length > 0;
     elements.tableBody.hidden = state.products.length === 0;
 
     elements.tableBody.innerHTML = state.products
       .map((product) => {
-        const firstBarcode = product.barcodes?.[0] || product.barcode || "No barcode";
+        const firstBarcode =
+          product.barcodes?.[0] || product.barcode || "No barcode";
         const image = product.imageUrl
           ? `<img src="${escapeHtml(product.imageUrl)}" alt="" loading="lazy" />`
-          : escapeHtml(String(product.name || "P").slice(0, 2).toUpperCase());
+          : escapeHtml(
+              String(product.name || "P")
+                .slice(0, 2)
+                .toUpperCase(),
+            );
 
         return `
           <tr>
@@ -561,7 +647,10 @@
       elements.resultLabel.textContent = "No products found";
     } else {
       const start = (state.pagination.page - 1) * Number(state.limit) + 1;
-      const end = Math.min(start + state.products.length - 1, state.pagination.totalRecords);
+      const end = Math.min(
+        start + state.products.length - 1,
+        state.pagination.totalRecords,
+      );
       elements.resultLabel.textContent = `Showing ${number.format(start)}–${number.format(end)} of ${number.format(state.pagination.totalRecords)} products`;
     }
   }
@@ -658,7 +747,9 @@
         body: JSON.stringify(body),
       });
       closeModal(elements.productModal);
-      showToast(id ? "Product updated successfully." : "Product created successfully.");
+      showToast(
+        id ? "Product updated successfully." : "Product created successfully.",
+      );
       await loadProducts();
       await loadMeta();
     } catch (error) {
@@ -699,7 +790,11 @@
         <table class="inventory-table" style="min-width:760px">
           <thead><tr><th>Location</th><th>Physical</th><th>Reserved</th><th>Available</th><th>Re-order</th><th>Maximum</th><th>Last restocked</th></tr></thead>
           <tbody>
-            ${stocks.length ? stocks.map((stock) => `
+            ${
+              stocks.length
+                ? stocks
+                    .map(
+                      (stock) => `
               <tr>
                 <td class="inventory-stacked-cell"><strong>${escapeHtml(stock.location?.name || "Unknown")}</strong><span>${escapeHtml(stock.location?.code || "")}</span></td>
                 <td>${number.format(Number(stock.quantityInStock) || 0)}</td>
@@ -708,7 +803,11 @@
                 <td>${number.format(Number(stock.reorderLevel) || 0)}</td>
                 <td>${stock.maximumStockLevel == null ? "—" : number.format(stock.maximumStockLevel)}</td>
                 <td>${formatDate(stock.lastRestockedAt)}</td>
-              </tr>`).join("") : '<tr><td colspan="7">No stock record has been created at an accessible location.</td></tr>'}
+              </tr>`,
+                    )
+                    .join("")
+                : '<tr><td colspan="7">No stock record has been created at an accessible location.</td></tr>'
+            }
           </tbody>
         </table>
       </div>`;
@@ -733,7 +832,9 @@
   function updateAdjustmentStockDefaults() {
     const product = state.selectedProduct;
     const stock = product?.stocks?.find(
-      (item) => String(item.location?._id || item.location) === String(elements.adjustmentLocation.value),
+      (item) =>
+        String(item.location?._id || item.location) ===
+        String(elements.adjustmentLocation.value),
     );
     elements.adjustmentReorder.value = stock?.reorderLevel ?? 5;
     elements.adjustmentMaximum.value = stock?.maximumStockLevel ?? "";
@@ -809,7 +910,9 @@
   }
 
   function movementName(type) {
-    const item = state.movementTypes.find((movement) => movement.value === type);
+    const item = state.movementTypes.find(
+      (movement) => movement.value === type,
+    );
     return item?.label || String(type || "").replaceAll("_", " ");
   }
 
@@ -819,11 +922,12 @@
     elements.historyBody.innerHTML = state.historyRows
       .map((movement) => {
         const change = Number(movement.quantityChange) || 0;
-        const changeClass = change > 0
-          ? "inventory-number-positive"
-          : change < 0
-            ? "inventory-number-negative"
-            : "inventory-number-neutral";
+        const changeClass =
+          change > 0
+            ? "inventory-number-positive"
+            : change < 0
+              ? "inventory-number-negative"
+              : "inventory-number-neutral";
         const user = movement.performedBy
           ? [movement.performedBy.firstName, movement.performedBy.lastName]
               .filter(Boolean)
@@ -877,14 +981,14 @@
       showToast("Allow pop-ups to print this document.", "error");
       return;
     }
-    popup.document.write(`<!doctype html><html><head><title>${escapeHtml(title)}</title><style>
+    popup.document
+      .write(`<!doctype html><html><head><title>${escapeHtml(title)}</title><style>
       body{font-family:Arial,sans-serif;color:#111;padding:24px;font-size:12px}h1{font-size:20px;margin:0 0 6px}.meta{color:#555;margin-bottom:18px}table{width:100%;border-collapse:collapse}th,td{padding:8px;border:1px solid #ddd;text-align:left}th{background:#f3f4f6}strong{font-weight:700}@media print{body{padding:0}}
     </style></head><body><h1>Sambethel Superstore</h1><div class="meta">${escapeHtml(title)} · Printed ${escapeHtml(formatDate(new Date()))}</div>${body}</body></html>`);
     popup.document.close();
     popup.focus();
     popup.print();
   }
-
 
   function buildExportQuery(format) {
     const params = new URLSearchParams({
@@ -904,7 +1008,9 @@
 
   function exportProducts(format) {
     const button =
-      format === "csv" ? elements.exportProductsCsv : elements.exportProductsXlsx;
+      format === "csv"
+        ? elements.exportProductsCsv
+        : elements.exportProductsXlsx;
     button.disabled = true;
     const link = document.createElement("a");
     link.href = `${API.productExport}?${buildExportQuery(format)}`;
@@ -917,8 +1023,19 @@
     }, 1800);
   }
 
-  const ACTIVE_IMPORT_STATUSES = new Set(["uploading", "queued", "validating", "processing", "finalizing"]);
-  const TERMINAL_IMPORT_STATUSES = new Set(["completed", "completed_with_errors", "failed", "cancelled"]);
+  const ACTIVE_IMPORT_STATUSES = new Set([
+    "uploading",
+    "queued",
+    "validating",
+    "processing",
+    "finalizing",
+  ]);
+  const TERMINAL_IMPORT_STATUSES = new Set([
+    "completed",
+    "completed_with_errors",
+    "failed",
+    "cancelled",
+  ]);
 
   function importStatusLabel(status) {
     const labels = {
@@ -940,28 +1057,44 @@
     elements.importFile.disabled = Boolean(running);
     elements.importDuplicateMode.disabled = Boolean(running);
     elements.submitImport.disabled = Boolean(running);
-    elements.submitImport.textContent = running ? "Import running…" : "Import products";
+    elements.submitImport.textContent = running
+      ? "Import running…"
+      : "Import products";
   }
 
   function renderImportProgress(job = {}) {
     const status = String(job.status || job.stage || "queued");
-    const percent = Math.min(Math.max(Number(job.progressPercent) || 0, 0), 100);
+    const percent = Math.min(
+      Math.max(Number(job.progressPercent) || 0, 0),
+      100,
+    );
     const processed = Number(job.processedRows) || 0;
     const total = Number(job.totalRows) || 0;
 
     elements.importProgress.hidden = false;
     elements.importProgress.className = `bulk-import-progress is-${status.replaceAll("_", "-")}`;
     elements.importProgressBar.style.width = `${percent}%`;
-    elements.importProgressBar.parentElement?.setAttribute("aria-valuenow", String(percent));
+    elements.importProgressBar.parentElement?.setAttribute(
+      "aria-valuenow",
+      String(percent),
+    );
     elements.importProgressPercent.textContent = `${number.format(percent)}%`;
     elements.importProgressStage.textContent = importStatusLabel(status);
     elements.importProgressStatus.textContent = importStatusLabel(status);
     elements.importProgressStatus.className = `bulk-import-status is-${status.replaceAll("_", "-")}`;
     elements.importProgressMessage.textContent =
-      job.message || (ACTIVE_IMPORT_STATUSES.has(status) ? "Preparing the import…" : "Import status updated.");
+      job.message ||
+      (ACTIVE_IMPORT_STATUSES.has(status)
+        ? "Preparing the import…"
+        : "Import status updated.");
     elements.importProgressProcessed.textContent = number.format(processed);
-    elements.importProgressTotal.textContent = total ? number.format(total) : "—";
-    elements.importProgressFile.textContent = job.fileName || elements.importFile.files?.[0]?.name || "Selected product file";
+    elements.importProgressTotal.textContent = total
+      ? number.format(total)
+      : "—";
+    elements.importProgressFile.textContent =
+      job.fileName ||
+      elements.importFile.files?.[0]?.name ||
+      "Selected product file";
     elements.importProgressCounts.textContent = [
       `Created ${number.format(job.createdCount || 0)}`,
       `Updated ${number.format(job.updatedCount || 0)}`,
@@ -992,7 +1125,10 @@
                   .join(" ") ||
                 item.createdBy?.username ||
                 "—";
-              const statusClass = String(item.status || "").replaceAll("_", "-");
+              const statusClass = String(item.status || "").replaceAll(
+                "_",
+                "-",
+              );
               const statusText = ACTIVE_IMPORT_STATUSES.has(item.status)
                 ? `${importStatusLabel(item.status)} ${number.format(item.progressPercent || 0)}%`
                 : importStatusLabel(item.status);
@@ -1012,7 +1148,9 @@
             .join("")
         : '<tr><td colspan="10" class="inventory-empty-state">No product imports have been recorded.</td></tr>';
 
-      const active = state.importHistory.find((item) => ACTIVE_IMPORT_STATUSES.has(item.status));
+      const active = state.importHistory.find((item) =>
+        ACTIVE_IMPORT_STATUSES.has(item.status),
+      );
       if (active && !state.importInProgress) {
         state.activeImportId = active.id;
         state.lastImportId = active.id;
@@ -1047,11 +1185,21 @@
     state.lastImportId = result.id || result._id || state.lastImportId;
     elements.importResult.hidden = false;
     elements.importTotalRows.textContent = number.format(result.totalRows || 0);
-    elements.importCreatedCount.textContent = number.format(result.createdCount || 0);
-    elements.importUpdatedCount.textContent = number.format(result.updatedCount || 0);
-    elements.importSkippedCount.textContent = number.format(result.skippedCount || 0);
-    elements.importFailedCount.textContent = number.format(result.failedCount || 0);
-    elements.importStockCount.textContent = number.format(result.stockRecordsCreated || 0);
+    elements.importCreatedCount.textContent = number.format(
+      result.createdCount || 0,
+    );
+    elements.importUpdatedCount.textContent = number.format(
+      result.updatedCount || 0,
+    );
+    elements.importSkippedCount.textContent = number.format(
+      result.skippedCount || 0,
+    );
+    elements.importFailedCount.textContent = number.format(
+      result.failedCount || 0,
+    );
+    elements.importStockCount.textContent = number.format(
+      result.stockRecordsCreated || 0,
+    );
     elements.importResultTitle.textContent = result.importNumber
       ? `Import ${result.importNumber}`
       : result.status === "failed"
@@ -1094,7 +1242,10 @@
     renderImportResult(job, job.errorMessage || job.message);
 
     if (job.status === "failed" || job.status === "cancelled") {
-      showToast(job.errorMessage || job.message || "Product import failed.", "error");
+      showToast(
+        job.errorMessage || job.message || "Product import failed.",
+        "error",
+      );
     } else if (job.status === "completed_with_errors") {
       showToast(job.message || "Import completed with row errors.", "error");
       await Promise.all([loadMeta(), loadProducts(), loadImportHistory()]);
@@ -1157,14 +1308,26 @@
           return;
         }
         if (xhr.status < 200 || xhr.status >= 300) {
-          reject(new Error(payload.message || `Upload failed with status ${xhr.status}.`));
+          reject(
+            new Error(
+              payload.message || `Upload failed with status ${xhr.status}.`,
+            ),
+          );
           return;
         }
         resolve(payload?.data || payload);
       });
 
-      xhr.addEventListener("error", () => reject(new Error("The product file could not be uploaded. Check your connection and try again.")));
-      xhr.addEventListener("abort", () => reject(new Error("The product upload was cancelled.")));
+      xhr.addEventListener("error", () =>
+        reject(
+          new Error(
+            "The product file could not be uploaded. Check your connection and try again.",
+          ),
+        ),
+      );
+      xhr.addEventListener("abort", () =>
+        reject(new Error("The product upload was cancelled.")),
+      );
       xhr.send(formData);
     });
   }
@@ -1211,7 +1374,8 @@
         });
       });
       const job = data.job || data;
-      if (!job?.id) throw new Error("The server did not return an import job ID.");
+      if (!job?.id)
+        throw new Error("The server did not return an import job ID.");
       renderImportProgress(job);
       showToast(data.message || "Product import started.");
       startImportPolling(job.id);
@@ -1251,7 +1415,9 @@
   function resumeImportFromHistory(event) {
     const button = event.target.closest("[data-import-job-id]");
     if (!button) return;
-    const job = state.importHistory.find((item) => String(item.id) === String(button.dataset.importJobId));
+    const job = state.importHistory.find(
+      (item) => String(item.id) === String(button.dataset.importJobId),
+    );
     if (!job) return;
     state.lastImportId = job.id;
     renderImportProgress(job);
@@ -1269,11 +1435,11 @@
     }
   }
 
-
   function printProducts() {
     const rows = state.products
       .map(
-        (product) => `<tr><td>${escapeHtml(product.name)}</td><td>${escapeHtml(product.sku)}</td><td>${escapeHtml(product.category)}</td><td>${money(product.costPrice)}</td><td>${money(product.sellingPrice)}</td><td>${number.format(product.quantityInStock)}</td><td>${number.format(product.reservedQuantity)}</td><td>${number.format(product.availableQuantity)}</td><td>${product.isActive ? "Active" : "Inactive"}</td></tr>`,
+        (product) =>
+          `<tr><td>${escapeHtml(product.name)}</td><td>${escapeHtml(product.sku)}</td><td>${escapeHtml(product.category)}</td><td>${money(product.costPrice)}</td><td>${money(product.sellingPrice)}</td><td>${number.format(product.quantityInStock)}</td><td>${number.format(product.reservedQuantity)}</td><td>${number.format(product.availableQuantity)}</td><td>${product.isActive ? "Active" : "Inactive"}</td></tr>`,
       )
       .join("");
     printDocument(
@@ -1294,7 +1460,8 @@
     if (!state.historyProduct) return;
     const rows = state.historyRows
       .map(
-        (movement) => `<tr><td>${formatDate(movement.createdAt)}</td><td>${escapeHtml(movement.location?.name || "")}</td><td>${escapeHtml(movementName(movement.type))}</td><td>${number.format(movement.quantityChange)}</td><td>${number.format(movement.quantityBefore)}</td><td>${number.format(movement.quantityAfter)}</td><td>${escapeHtml(movement.referenceNumber || "")}</td><td>${escapeHtml(movement.reason || "")}</td></tr>`,
+        (movement) =>
+          `<tr><td>${formatDate(movement.createdAt)}</td><td>${escapeHtml(movement.location?.name || "")}</td><td>${escapeHtml(movementName(movement.type))}</td><td>${number.format(movement.quantityChange)}</td><td>${number.format(movement.quantityBefore)}</td><td>${number.format(movement.quantityAfter)}</td><td>${escapeHtml(movement.referenceNumber || "")}</td><td>${escapeHtml(movement.reason || "")}</td></tr>`,
       )
       .join("");
     printDocument(
@@ -1303,13 +1470,7 @@
     );
   }
 
-  async function handleTableAction(event) {
-    const button = event.target.closest("[data-product-action]");
-    if (!button) return;
-    button.closest("details")?.removeAttribute("open");
-    const action = button.dataset.productAction;
-    const id = button.dataset.productId;
-
+  async function performProductAction(action, id) {
     try {
       if (action === "view") await openProductDetails(id);
       else if (action === "edit") await openEditProduct(id);
@@ -1320,6 +1481,18 @@
     } catch (error) {
       showToast(error.message, "error");
     }
+  }
+
+  function handleTableAction(event) {
+    const trigger = event.target.closest("[data-product-menu-trigger]");
+    if (!trigger) return;
+
+    event.stopPropagation();
+    const product = state.products.find(
+      (item) => String(item._id) === String(trigger.dataset.productId),
+    );
+    if (!product) return;
+    openProductActionMenu(trigger, product);
   }
 
   function bindEvents() {
@@ -1338,7 +1511,10 @@
       downloadImportErrorReport,
     );
     elements.refreshImportHistory.addEventListener("click", loadImportHistory);
-    elements.importHistoryBody.addEventListener("click", resumeImportFromHistory);
+    elements.importHistoryBody.addEventListener(
+      "click",
+      resumeImportFromHistory,
+    );
     elements.importFile.addEventListener("change", () => {
       const file = elements.importFile.files?.[0];
       if (file && !state.importInProgress) {
@@ -1347,8 +1523,36 @@
     });
     elements.productForm.addEventListener("submit", submitProduct);
     elements.adjustmentForm.addEventListener("submit", submitAdjustment);
-    elements.adjustmentLocation.addEventListener("change", updateAdjustmentStockDefaults);
+    elements.adjustmentLocation.addEventListener(
+      "change",
+      updateAdjustmentStockDefaults,
+    );
     elements.tableBody.addEventListener("click", handleTableAction);
+
+    document.addEventListener("click", async (event) => {
+      const button = event.target.closest(
+        ".inventory-actions__menu--floating[data-product-menu] [data-product-action]",
+      );
+      if (button) {
+        const action = button.dataset.productAction;
+        const productId = button.dataset.productId;
+        closeProductActionMenu();
+        await performProductAction(action, productId);
+        return;
+      }
+
+      if (
+        !event.target.closest("[data-product-menu-trigger]") &&
+        !event.target.closest(
+          ".inventory-actions__menu--floating[data-product-menu]",
+        )
+      ) {
+        closeProductActionMenu();
+      }
+    });
+
+    window.addEventListener("scroll", closeProductActionMenu, true);
+    window.addEventListener("resize", closeProductActionMenu);
 
     document.querySelectorAll("[data-close-modal]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -1371,19 +1575,23 @@
       }, 220);
     });
 
-    [elements.location, elements.category, elements.status, elements.stockState].forEach(
-      (element) => {
-        element.addEventListener("change", () => {
-          state.page = 1;
-          loadProducts();
-        });
-      },
-    );
+    [
+      elements.location,
+      elements.category,
+      elements.status,
+      elements.stockState,
+    ].forEach((element) => {
+      element.addEventListener("change", () => {
+        state.page = 1;
+        loadProducts();
+      });
+    });
 
     elements.pageSize.addEventListener("change", () => {
       const value = elements.pageSize.value;
       if (value === "all") {
-        if (state.limit !== "all") state.previousLimit = Number(state.limit) || 20;
+        if (state.limit !== "all")
+          state.previousLimit = Number(state.limit) || 20;
         state.limit = "all";
       } else {
         state.limit = Number(value) || 20;
@@ -1454,7 +1662,10 @@
 
     window.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        document.querySelectorAll(".inventory-modal:not([hidden])").forEach(closeModal);
+        closeProductActionMenu();
+        document
+          .querySelectorAll(".inventory-modal:not([hidden])")
+          .forEach(closeModal);
       }
     });
   }

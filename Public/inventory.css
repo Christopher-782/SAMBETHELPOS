@@ -32,7 +32,10 @@ textarea {
 }
 
 body {
-  font-feature-settings: "kern" 1, "liga" 1, "tnum" 1;
+  font-feature-settings:
+    "kern" 1,
+    "liga" 1,
+    "tnum" 1;
   text-rendering: optimizeLegibility;
 }
 
@@ -107,7 +110,11 @@ body {
 
 .inventory-button--primary {
   color: #fff;
-  background: linear-gradient(135deg, var(--inventory-green), var(--inventory-green-dark));
+  background: linear-gradient(
+    135deg,
+    var(--inventory-green),
+    var(--inventory-green-dark)
+  );
   box-shadow: 0 9px 20px rgba(11, 138, 66, 0.2);
 }
 
@@ -456,7 +463,8 @@ body {
   width: max-content;
 }
 
-.inventory-actions summary {
+.inventory-actions summary,
+.inventory-actions__trigger {
   display: inline-flex;
   min-width: 88px;
   align-items: center;
@@ -477,7 +485,8 @@ body {
   display: none;
 }
 
-.inventory-actions[open] summary {
+.inventory-actions[open] summary,
+.inventory-actions__trigger[aria-expanded="true"] {
   color: #fff;
   background: #0284c7;
 }
@@ -495,6 +504,16 @@ body {
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 16px 40px rgba(16, 24, 40, 0.18);
+}
+
+.inventory-actions__menu--floating {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  max-height: calc(100vh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .inventory-actions__menu button {
@@ -546,7 +565,9 @@ body {
 }
 
 @keyframes inventory-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .inventory-pagination {
@@ -1241,7 +1262,9 @@ body {
   animation: importProgressShimmer 1.55s linear infinite;
 }
 
-.bulk-import-progress.is-completed-with-errors .bulk-import-progress__track > span {
+.bulk-import-progress.is-completed-with-errors
+  .bulk-import-progress__track
+  > span {
   background: #f79009;
   box-shadow: none;
 }
@@ -1299,8 +1322,12 @@ body {
 }
 
 @keyframes importProgressShimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -120% 0; }
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

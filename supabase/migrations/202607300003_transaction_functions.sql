@@ -138,15 +138,33 @@ begin
   where id = p_rule_id and is_active = true;
   if not found then raise exception 'Active conversion rule not found'; end if;
 
+  -- A conversion rule can be created before both product/location stock rows exist.
+  -- Ensure zero-balance rows exist so the destination side can be created atomically.
+  -- If a missing row is the source side, the subsequent availability check still
+  -- rejects the conversion and the transaction rolls this insert back.
+  insert into public.stocks (
+    product_id, location_id, quantity_in_stock, reserved_quantity,
+    average_cost, created_by, updated_by
+  ) values (
+    rule_row.carton_product_id, p_location_id, 0, 0, 0, p_actor_id, p_actor_id
+  ) on conflict (product_id, location_id) do nothing;
+
+  insert into public.stocks (
+    product_id, location_id, quantity_in_stock, reserved_quantity,
+    average_cost, created_by, updated_by
+  ) values (
+    rule_row.piece_product_id, p_location_id, 0, 0, 0, p_actor_id, p_actor_id
+  ) on conflict (product_id, location_id) do nothing;
+
+  -- Always lock in the same carton-then-piece order to reduce deadlock risk when
+  -- opposite conversion directions are posted concurrently.
   select * into carton_stock from public.stocks
   where product_id = rule_row.carton_product_id and location_id = p_location_id
   for update;
-  if not found then raise exception 'Carton product is not assigned to this location'; end if;
 
   select * into piece_stock from public.stocks
   where product_id = rule_row.piece_product_id and location_id = p_location_id
   for update;
-  if not found then raise exception 'Piece product is not assigned to this location'; end if;
 
   piece_quantity := p_carton_quantity * rule_row.pieces_per_carton;
 

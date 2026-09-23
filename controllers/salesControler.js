@@ -111,9 +111,16 @@ async function loadSale(saleId) {
 
 async function createSale(req, res, next) {
   try {
-    const locationId = requireUuid(req.body.location || req.body.locationId, "Location ID");
+    const body =
+      req.body && typeof req.body === "object" && !Array.isArray(req.body)
+        ? req.body
+        : null;
+
+    if (!body) throw apiError("A valid JSON request body is required.", 400);
+
+    const locationId = requireUuid(body.location || body.locationId, "Location ID");
     if (!userCanAccessLocation(req.user, locationId)) throw apiError("You do not have access to this selling location.", 403);
-    const items = Array.isArray(req.body.items) ? req.body.items : [];
+    const items = Array.isArray(body.items) ? body.items : [];
     if (!items.length) throw apiError("Add at least one product to the sale.");
     // The server/database always uses the product's current selling price.
     // Any permitted reduction must be represented as an explicit audited discount.
@@ -123,7 +130,7 @@ async function createSale(req, res, next) {
       discountAmount: nonNegative(item.discountAmount || 0, "Item discount"),
     }));
     const idempotencyKey = text(
-      req.get("idempotency-key") || req.body.idempotencyKey || crypto.randomUUID(),
+      req.get("idempotency-key") || body.idempotencyKey || crypto.randomUUID(),
       120,
       true,
       "Idempotency key",
@@ -132,14 +139,14 @@ async function createSale(req, res, next) {
     const { data, error } = await supabase.rpc("app_create_sale_v2", {
       p_location_id: locationId,
       p_items: normalisedItems,
-      p_order_discount: nonNegative(req.body.discountAmount || 0, "Sale discount"),
-      p_tax_amount: nonNegative(req.body.taxAmount || 0, "Tax amount"),
-      p_payment_method: text(req.body.paymentMethod, 30, true, "Payment method"),
-      p_amount_paid: nonNegative(req.body.amountPaid || 0, "Amount paid"),
-      p_payment_reference: text(req.body.paymentReference, 150),
-      p_customer_name: text(req.body.customerName, 150),
-      p_customer_phone: text(req.body.customerPhone, 50),
-      p_notes: text(req.body.notes, 500),
+      p_order_discount: nonNegative(body.discountAmount || 0, "Sale discount"),
+      p_tax_amount: nonNegative(body.taxAmount || 0, "Tax amount"),
+      p_payment_method: text(body.paymentMethod, 30, true, "Payment method"),
+      p_amount_paid: nonNegative(body.amountPaid || 0, "Amount paid"),
+      p_payment_reference: text(body.paymentReference, 150),
+      p_customer_name: text(body.customerName, 150),
+      p_customer_phone: text(body.customerPhone, 50),
+      p_notes: text(body.notes, 500),
       p_actor_id: req.user.id || req.user._id,
       p_idempotency_key: idempotencyKey,
     });

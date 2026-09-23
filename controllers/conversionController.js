@@ -114,6 +114,21 @@ async function archiveConversionRule(req, res, next) {
   } catch (error) { next(error); }
 }
 
+function throwConversionRpcError(error) {
+  if (!error) return;
+  const message = String(error.message || error.error_description || error.msg || "Stock conversion failed.");
+  if (/insufficient available (carton|piece) stock/i.test(message)) {
+    throw apiError(message, 409);
+  }
+  if (/active conversion rule not found/i.test(message)) {
+    throw apiError("Active conversion rule not found.", 404);
+  }
+  if (/invalid conversion direction|carton quantity must be greater than zero/i.test(message)) {
+    throw apiError(message, 400);
+  }
+  throwIfSupabaseError(error, "Convert product stock");
+}
+
 async function convertStock(req, res, next) {
   try {
     const ruleId = requireUuid(req.body.ruleId, "Rule ID");
@@ -129,7 +144,7 @@ async function convertStock(req, res, next) {
       p_rule_id: ruleId, p_location_id: locationId, p_direction: direction,
       p_carton_quantity: cartonQuantity, p_reason: reason, p_actor_id: req.user.id || req.user._id,
     });
-    throwIfSupabaseError(error, "Convert product stock");
+    throwConversionRpcError(error);
     return res.status(201).json({ success: true, message: "Stock conversion posted successfully.", data: { conversion: data } });
   } catch (error) { next(error); }
 }

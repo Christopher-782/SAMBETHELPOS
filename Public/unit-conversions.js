@@ -589,6 +589,21 @@
     }
 
     const pieceQuantity = cartonQuantity * Number(rule.piecesPerCarton);
+    const sourceAvailable =
+      direction === "carton_to_pieces"
+        ? Number(rule.cartonProduct.availableQuantity || 0)
+        : Number(rule.pieceProduct.availableQuantity || 0);
+    const sourceRequired =
+      direction === "carton_to_pieces" ? cartonQuantity : pieceQuantity;
+    if (sourceAvailable < sourceRequired) {
+      showError(
+        direction === "carton_to_pieces"
+          ? `Insufficient carton stock. ${formatNumber(sourceAvailable)} available; ${formatNumber(sourceRequired)} required.`
+          : `Insufficient piece stock. ${formatNumber(sourceAvailable)} available; ${formatNumber(sourceRequired)} required.`,
+      );
+      return;
+    }
+
     const description =
       direction === "carton_to_pieces"
         ? `${cartonQuantity} carton(s) into ${pieceQuantity} pieces`
