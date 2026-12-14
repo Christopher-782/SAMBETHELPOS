@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
+const { lookupProducts } = require("../utils/productLookup");
 const { getSupabaseAdmin, throwIfSupabaseError } = require("../config/supabase");
 const {
   PRODUCT_UNITS, apiError, text, nonNegative, positive, requireUuid,
@@ -9,6 +10,7 @@ const {
 } = require("../utils/supabaseData");
 
 const PAYMENT_METHODS = ["cash", "bank_transfer", "card", "credit"];
+const PAYMENT_TERMS = ["sales70", "delivery", "timeline", "sor90"];
 const INVOICE_STATUSES = ["draft", "posted", "voided"];
 
 function serialiseUser(user) {
@@ -37,6 +39,7 @@ function mapInvoiceItem(row, products = new Map()) {
     product: product ? mapProduct(product) : row.product_id,
     productName: row.product_name, sku: row.sku,
     category: row.category || "Uncategorised", unit: row.unit || "piece",
+    performance: row.performance || null,
     quantity: num(row.quantity), unitCost: num(row.unit_cost),
     lineDiscount: num(row.line_discount),
     allocatedInvoiceDiscount: num(row.allocated_invoice_discount),
@@ -58,14 +61,28 @@ function mapInvoice(row, context = {}) {
     location: location ? mapLocation(location) : row.location_id,
     purchaseDate: row.purchase_date, dueDate: row.due_date,
     subtotal: num(row.subtotal), discountAmount: num(row.discount_amount), taxAmount: num(row.tax_amount),
-    totalAmount: num(row.total_amount), amountPaid: num(row.amount_paid),
+    supplierAdjustment: num(row.supplier_adjustment), totalAmount: num(row.total_amount), amountPaid: num(row.amount_paid),
     balance: Math.max(num(row.total_amount) - num(row.amount_paid), 0),
+    paymentTerm: row.payment_term || "legacy", paymentDuration: row.payment_duration, paymentPeriod: row.payment_period,
+    monitoring: context.monitoring?.get(row.id) || null,
     paymentMethod: row.payment_method, paymentStatus: row.payment_status,
     paymentReference: row.payment_reference || "", status: row.status,
-    notes: row.notes || "", items,
+    notes: row.notes || "", items, itemCount: context.monitoring?.get(row.id)?.item_count ?? items.length,
     postedAt: row.posted_at || null, voidedAt: row.voided_at || null,
     voidReason: row.void_reason || "", createdAt: row.created_at, updatedAt: row.updated_at,
   };
+}
+
+async function loadMonitoring(ids) {
+  const map = new Map();
+  if (!ids.length) return map;
+  const db = getSupabaseAdmin();
+  for (let i=0; i<ids.length; i+=100) {
+    const {data,error}=await db.from("invoice_monitoring").select("*").in("id",ids.slice(i,i+100));
+    throwIfSupabaseError(error,"Load invoice sales progress");
+    for (const row of data || []) map.set(row.id,row);
+  }
+  return map;
 }
 
 async function loadInvoice(id) {
@@ -73,18 +90,34 @@ async function loadInvoice(id) {
   const { data: row, error } = await supabase.from("purchase_invoices").select("*").eq("id", id).maybeSingle();
   throwIfSupabaseError(error, "Load purchase invoice");
   if (!row) throw apiError("Purchase invoice not found.", 404);
-  const { data: itemRows, error: itemError } = await supabase.from("purchase_invoice_items").select("*").eq("invoice_id", id).order("created_at");
-  throwIfSupabaseError(itemError, "Load purchase invoice items");
-  const [locations, productRows, supplierRows] = await Promise.all([
-    fetchLocationsByIds([row.location_id]),
-    fetchProductsByIds((itemRows || []).map((item) => item.product_id)),
-    row.supplier_id
-      ? supabase.from("suppliers").select("*").eq("id", row.supplier_id).then(({ data, error }) => { throwIfSupabaseError(error, "Load supplier"); return data || []; })
-      : Promise.resolve([]),
+  const loadItems = async()=>{
+    const result=await supabase.from("purchase_invoice_items").select("*").eq("invoice_id",id).order("created_at");
+    throwIfSupabaseError(result.error,"Load purchase invoice items");
+    return result.data||[];
+  };
+  const loadPerformance=async()=>{
+    const map=new Map();
+    for(let start=0;;start+=500){
+      const {data,error}=await supabase.from("invoice_item_performance").select("*").eq("invoice_id",id).order("item_id").range(start,start+499);
+      throwIfSupabaseError(error,"Load invoice product performance");
+      for(const r of data||[])map.set(r.item_id,r);
+      if(!data||data.length<500)break;
+    }
+    return map;
+  };
+  const itemsAndProducts=loadItems().then(async itemRows=>[itemRows,await fetchProductsByIds(itemRows.map(i=>i.product_id))]);
+  const [[itemRows,productRows],locations,supplierRows,monitoring,performance,paymentResult]=await Promise.all([
+    itemsAndProducts,fetchLocationsByIds([row.location_id]),
+    row.supplier_id ? supabase.from("suppliers").select("*").eq("id",row.supplier_id).then(({data,error})=>{throwIfSupabaseError(error,"Load supplier");return data||[];}) : Promise.resolve([]),
+    loadMonitoring([id]),loadPerformance(),
+    supabase.from("supplier_invoice_payments").select("id,amount,method,reference,recorded_by,recorded_at").eq("invoice_id",id).order("recorded_at",{ascending:false}),
   ]);
-  const items = new Map([[id, itemRows || []]]);
-  const suppliers = new Map((supplierRows || []).map((item) => [item.id, item]));
-  return mapInvoice(row, { locations, products: productRows, suppliers, items });
+  throwIfSupabaseError(paymentResult.error,"Load supplier payments");
+  const items=new Map([[id,itemRows.map(r=>({...r,performance:performance.get(r.id)||null}))]]);
+  const suppliers=new Map(supplierRows.map(r=>[r.id,r]));
+  const invoice=mapInvoice(row,{locations,products:productRows,suppliers,items,monitoring});
+  invoice.payments=paymentResult.data||[];
+  return invoice;
 }
 
 async function getPurchaseMeta(req, res, next) {
@@ -97,39 +130,22 @@ async function getPurchaseMeta(req, res, next) {
     return res.json({ success: true, data: {
       user: serialiseUser(req.user), locations: scope.locations, categories,
       productUnits: PRODUCT_UNITS, paymentMethods: PAYMENT_METHODS,
-      invoiceStatuses: INVOICE_STATUSES,
+      invoiceStatuses: INVOICE_STATUSES, paymentTerms: PAYMENT_TERMS,
     } });
   } catch (error) { next(error); }
 }
 
 async function searchPurchaseProducts(req, res, next) {
   try {
-    const locationId = requireUuid(req.query.locationId, "Location ID");
-    const scope = await locationScope(req.user, locationId);
-    const q = String(req.query.q || "").trim().replaceAll(",", " ");
-    if (q.length < 1) return res.json({ success: true, data: { products: [] } });
-    const supabase = getSupabaseAdmin();
-    const { data: barcodeRows, error: barcodeError } = await supabase.from("product_barcodes").select("product_id").ilike("barcode", `%${q}%`).limit(100);
-    throwIfSupabaseError(barcodeError, "Search product barcodes");
-    const barcodeIds = (barcodeRows || []).map((row) => row.product_id);
-    let query = supabase.from("products").select("id,name,sku,category,brand,unit,cost_price,selling_price,image_url,product_barcodes(barcode,is_primary),stocks!inner(id,product_id,location_id,quantity_in_stock,reserved_quantity,available_quantity,average_cost,last_purchase_price,reorder_level,maximum_stock_level)")
-      .eq("is_active", true).eq("stocks.location_id", scope.selectedLocation._id || scope.selectedLocation.id);
-    const clauses = [`name.ilike.%${q}%`, `sku.ilike.%${q}%`];
-    if (barcodeIds.length) clauses.push(`id.in.(${barcodeIds.join(",")})`);
-    query = query.or(clauses.join(",")).order("name").limit(60);
-    const { data, error } = await query;
-    throwIfSupabaseError(error, "Search purchase products");
-    const products = (data || []).map((row) => {
-      const stock = row.stocks?.[0] || {};
-      return {
-        productId: row.id, _id: row.id, name: row.name, sku: row.sku,
-        category: row.category, brand: row.brand || "", unit: row.unit,
-        costPrice: num(row.cost_price), sellingPrice: num(row.selling_price),
-        quantityInStock: num(stock.quantity_in_stock), availableQuantity: num(stock.available_quantity),
-        averageCost: num(stock.average_cost, num(row.cost_price)), lastPurchasePrice: stock.last_purchase_price == null ? null : num(stock.last_purchase_price),
-        barcodes: (row.product_barcodes || []).map((item) => item.barcode),
-      };
-    });
+    const { rows } = await lookupProducts(req.user, req.query.locationId, req.query.q, 'catalog');
+    const products = rows.map((row) => ({
+      productId: row.id, _id: row.id, name: row.name, sku: row.sku,
+      category: row.category, brand: row.brand || "", unit: row.unit,
+      costPrice: num(row.cost_price), sellingPrice: num(row.selling_price),
+      quantityInStock: num(row.quantity_in_stock), availableQuantity: num(row.available_quantity),
+      averageCost: num(row.average_cost, num(row.cost_price)), lastPurchasePrice: row.last_purchase_price == null ? null : num(row.last_purchase_price),
+      barcodes: row.barcodes || [], exactCode: row.exact_code === true, exactCodeCount: Number(row.exact_code_count),
+    }));
     return res.json({ success: true, data: { products } });
   } catch (error) { next(error); }
 }
@@ -249,24 +265,25 @@ async function listPurchaseInvoices(req, res, next) {
     const q = String(req.query.q || "").trim().replaceAll(",", " ");
     if (q) query = query.or(`invoice_number.ilike.%${q}%,supplier_name.ilike.%${q}%,supplier_invoice_number.ilike.%${q}%,supplier_phone.ilike.%${q}%`);
     query = applyDateFilters(query, req);
-    const { data: rows, error, count } = await query.order("purchase_date", { ascending: false }).order("created_at", { ascending: false }).range(paging.from, paging.to);
+    const compact = req.query.compact === "1";
+    const [pageResult, summaryResult] = await Promise.all([
+      query.order("purchase_date", { ascending: false }).order("created_at", { ascending: false }).order("id", {ascending:false}).range(paging.from, paging.to),
+      supabase.rpc("invoice_register_summary", {
+        p_locations: scope.locationIds,
+        p_from: req.query.dateFrom ? `${req.query.dateFrom}T00:00:00+01:00` : null,
+        p_to: req.query.dateTo ? `${req.query.dateTo}T23:59:59.999+01:00` : null,
+      }),
+    ]);
+    const { data: rows, error, count } = pageResult;
     throwIfSupabaseError(error, "Load purchase invoices");
-    const context = await invoiceContext(rows || []);
-    const invoices = (rows || []).map((row) => mapInvoice(row, context));
-
-    let summaryQuery = supabase.from("purchase_invoices").select("status,total_amount,amount_paid").in("location_id", scope.locationIds);
-    summaryQuery = applyDateFilters(summaryQuery, req);
-    const { data: summaryRows, error: summaryError } = await summaryQuery;
-    throwIfSupabaseError(summaryError, "Load purchase summary");
-    const summary = (summaryRows || []).reduce((result, row) => {
-      result.totalInvoices += 1;
-      if (row.status === "draft") result.draftCount += 1;
-      if (row.status === "posted") {
-        result.postedPurchases += num(row.total_amount);
-        result.unpaidBalance += Math.max(num(row.total_amount) - num(row.amount_paid), 0);
-      }
-      return result;
-    }, { postedPurchases: 0, unpaidBalance: 0, draftCount: 0, totalInvoices: 0 });
+    throwIfSupabaseError(summaryResult.error, "Load purchase summary");
+    const [context, monitoring] = await Promise.all([
+      compact ? Promise.resolve({ locations: new Map(scope.locations.map(l=>[l.id||l._id,l])) }) : invoiceContext(rows || []),
+      loadMonitoring((rows || []).map(r=>r.id)),
+    ]);
+    context.monitoring=monitoring;
+    const invoices = (rows || []).map(row=>mapInvoice(row,context));
+    const summary=summaryResult.data;
     return res.json({ success: true, data: { invoices, summary, selectedLocation: scope.selectedLocation, pagination: paginationPayload(paging, count || 0) } });
   } catch (error) { next(error); }
 }
@@ -294,7 +311,15 @@ async function resolveHeaderAndItems(body, current = null) {
     supplier = data;
   }
   const supplierName = text(body.supplierName ?? supplier?.name ?? current?.supplier_name, 150, true, "Supplier name");
+  const paymentTerm = String(body.paymentTerm ?? current?.payment_term ?? "");
+  if (!PAYMENT_TERMS.includes(paymentTerm) && !(paymentTerm === "legacy" && current?.payment_term === "legacy")) throw apiError("Select a valid agreed payment term.");
+  const paymentDuration = paymentTerm === "timeline" ? Number(body.paymentDuration ?? current?.payment_duration) : null;
+  const paymentPeriod = paymentTerm === "timeline" ? String(body.paymentPeriod ?? current?.payment_period ?? "") : null;
+  if (paymentTerm === "timeline" && (!Number.isInteger(paymentDuration) || paymentDuration<1 || paymentDuration>3650 || !["days","weeks","months"].includes(paymentPeriod))) throw apiError("Enter a valid payment timeline (1–3650 days, weeks or months).");
+  if (paymentTerm !== "legacy" && current?.payment_term === "legacy" && Number(current.amount_paid)>0) throw apiError("Legacy draft has recorded payments; reconcile before changing terms.");
+  if (paymentTerm !== "legacy" && Number(body.amountPaid ?? current?.amount_paid ?? 0)>0) throw apiError("Record supplier payments after posting and eligibility.");
   const header = {
+    paymentTerm, paymentDuration, paymentPeriod,
     supplierId: supplier?.id || null,
     supplierName,
     supplierPhone: text(body.supplierPhone ?? supplier?.phone ?? current?.supplier_phone, 50),
@@ -376,6 +401,57 @@ async function updatePurchaseInvoice(req, res, next) {
   } catch (error) { next(error); }
 }
 
+// Posted amendments have their own transaction; the draft PATCH remains unchanged.
+async function amendPostedInvoice(req,res,next) {
+  try {
+    if (!["director","manager"].includes(String(req.user?.role||"").toLowerCase())) throw apiError("Only directors and managers may amend posted invoices.",403);
+    const id=requireUuid(req.params.invoiceId,"Invoice ID");
+    const requestId=requireUuid(req.body.requestId,"Amendment request ID");
+    const expected=text(req.body.expectedUpdatedAt,80,true,"Invoice version");
+    if (!Number.isFinite(Date.parse(expected))) throw apiError("Invalid invoice version.");
+    const reason=text(req.body.reason,500,true,"Amendment reason");
+    if(reason.length<5) throw apiError("Enter a reason of at least five characters.");
+    const patch=req.body.patch;
+    const allowed=["supplierInvoiceNumber","notes","paymentTerm","paymentDuration","paymentPeriod","items","discountAmount","taxAmount"];
+    if(!patch||typeof patch!=="object"||Array.isArray(patch)||!Object.keys(patch).length||Object.keys(patch).some(k=>!allowed.includes(k))) throw apiError("Invalid amendment fields.");
+    if(patch.items!==undefined && (!Array.isArray(patch.items)||patch.items.length>500)) throw apiError("Invalid invoice lines (maximum 500).");
+    const {data,error}=await getSupabaseAdmin().rpc("amend_posted_invoice",{p_invoice:id,p_actor:req.user.id||req.user._id,p_request:requestId,p_expected:expected,p_reason:reason,p_patch:patch});
+    if(error){
+      if(error.code==="42501") throw apiError(error.message,403);
+      if(error.code==="P0002") throw apiError(error.message,404);
+      if(["40001","40P01","55P03"].includes(error.code)) throw apiError("Invoice or stock changed concurrently. Reload and try again.",409);
+      if(["P0001","22P02","22003","23514"].includes(error.code)) throw apiError(error.message,409);
+      throwIfSupabaseError(error,"Amend posted invoice");
+    }
+    return res.json({success:true,message:"Posted invoice amended.",data});
+  } catch(error){next(error);}
+}
+async function listInvoiceAmendments(req,res,next){
+  try{
+    const id=requireUuid(req.params.invoiceId,"Invoice ID");
+    if(!["director","manager"].includes(String(req.user?.role||"").toLowerCase()))throw apiError("Amendment history is restricted.",403);
+    const db=getSupabaseAdmin();
+    const result=await db.from("purchase_invoices").select("location_id").eq("id",id).maybeSingle();
+    throwIfSupabaseError(result.error,"Load invoice");if(!result.data)throw apiError("Invoice not found.",404);
+    await locationScope(req.user,result.data.location_id);
+    const paging=paginate(req.query,10,50);if(paging.viewAll)throw apiError("Use paginated amendment history.");
+    const {data,error,count}=await db.from("invoice_amendments").select("id,actor_id,reason,amended_at,before_state,after_state",{count:"exact"}).eq("invoice_id",id).order("amended_at",{ascending:false}).order("id",{ascending:false}).range(paging.from,paging.to);
+    throwIfSupabaseError(error,"Load amendment history");
+    return res.json({success:true,data:{amendments:data||[],pagination:paginationPayload(paging,count||0)}});
+  }catch(error){next(error);}
+}
+async function listSupplierPaymentQueue(req,res,next){
+  try{
+    const scope=await locationScope(req.user,req.query.locationId);
+    const paging=paginate(req.query,20,100);if(paging.viewAll||paging.page>100000)throw apiError("Use a valid payment queue page.");
+    const filter=String(req.query.eligibility||"actionable");
+    if(!["actionable","due","overdue","not_due","review","paid","all"].includes(filter))throw apiError("Invalid payment status filter.");
+    const {data,error}=await getSupabaseAdmin().rpc("supplier_payment_queue",{p_locations:scope.locationIds,p_actor:req.user.id||req.user._id,p_filter:filter,p_page:paging.page,p_limit:paging.limit});
+    throwIfSupabaseError(error,"Load supplier payment centre");
+    return res.json({success:true,data:{...data,pagination:paginationPayload(paging,Number(data.total)||0)}});
+  }catch(error){next(error);}
+}
+
 async function postPurchaseInvoice(req, res, next) {
   try {
     const id = requireUuid(req.params.invoiceId, "Invoice ID");
@@ -401,6 +477,43 @@ async function voidPurchaseInvoice(req, res, next) {
   } catch (error) { next(error); }
 }
 
+async function recordSupplierPayment(req,res,next) {
+  try {
+    financeRole(req);
+    const id=requireUuid(req.params.invoiceId,"Invoice ID");
+    const amount=Number(req.body?.amount),method=req.body?.method;
+    const reference=text(req.body?.reference,150,true,"Payment reference");
+    if(typeof req.body?.reference!=="string"||!reference)throw apiError("Payment reference is required.");
+    if(!Number.isFinite(amount)||amount<=0||Math.abs(amount*100-Math.round(amount*100))>0.000001||!["cash","bank_transfer","card"].includes(method))throw apiError("Enter a valid payment amount, method and reference.");
+    const {data,error}=await getSupabaseAdmin().rpc("record_supplier_invoice_payment",{p_invoice:id,p_amount:amount,p_method:method,p_reference:reference,p_actor:req.user.id||req.user._id});
+    financeError(error);return res.json({success:true,data});
+  }catch(error){next(error);}
+}
+function financeRole(req){if(!["director","manager"].includes(String(req.user?.role||"").toLowerCase()))throw apiError("Supplier finance is restricted to managers and directors.",403);}
+function financeError(error){if(!error)return;throw apiError(error.message||"Supplier finance transaction failed",error.code==="42501"?403:["P0002"].includes(error.code)?404:(["P0001","40001","40P01","55P03","23505","23514","22P02","22003"].includes(error.code)?409:500));}
+async function financeAction(req,res,next){try{
+  financeRole(req);const id=requireUuid(req.params.invoiceId,"Invoice ID"),request=requireUuid(req.body.requestId,"Request ID");const body=req.body.details;
+  if(!body||typeof body!=="object"||Array.isArray(body))throw apiError("Invalid finance action details.");
+  const args={p_invoice:id,p_actor:req.user.id||req.user._id,p_request:request,p_body:body};
+  let rpc;switch(req.body.action){case "note":rpc="apply_supplier_note";break;case "add-line":rpc="add_posted_invoice_line";args.p_expected=text(req.body.expectedUpdatedAt,80,true,"Invoice version");if(!Number.isFinite(Date.parse(args.p_expected)))throw apiError("Invalid invoice version");break;
+  case "reverse":rpc="supplier_payment_action";args.p_action=req.body.action;break;default:throw apiError("Unknown finance action");}
+  const {data,error}=await getSupabaseAdmin().rpc(rpc,args);financeError(error);return res.json({success:true,data});
+}catch(error){next(error);}}
+async function getInvoiceFinance(req,res,next){try{
+  financeRole(req);const id=requireUuid(req.params.invoiceId,"Invoice ID");const db=getSupabaseAdmin();const {data:inv,error}=await db.from("purchase_invoices").select("location_id,supplier_adjustment").eq("id",id).maybeSingle();financeError(error);if(!inv)throw apiError("Invoice not found",404);await locationScope(req.user,inv.location_id);
+  const p=paginate(req.query,25,100);if(p.viewAll)throw apiError("Use paginated history");
+  const queries=[["supplier_invoice_notes","id,kind,reference,reason,amount,invoice_item_id,quantity,stock_value,actor_id,created_at","created_at"],["supplier_invoice_payments","*","recorded_at"],["supplier_payment_reversals","*","created_at"]];
+  const results=await Promise.all(queries.map(([table,cols,date])=>db.from(table).select(cols,{count:"exact"}).eq("invoice_id",id).order(date,{ascending:false}).order("id",{ascending:false}).range(p.from,p.to)));
+  for(const r of results)financeError(r.error);return res.json({success:true,data:{notes:results[0].data,payments:results[1].data,reversals:results[2].data,pagination:paginationPayload(p,Math.max(...results.map(r=>r.count||0)))}});
+}catch(error){next(error);}}
+async function financeReport(req,res,next){try{
+  financeRole(req);const scope=await locationScope(req.user,req.query.locationId);const p=paginate(req.query,25,100);if(p.viewAll)throw apiError("Use paginated reports");
+  const args={p_locations:scope.locationIds,p_actor:req.user.id||req.user._id,p_page:p.page,p_limit:p.limit};let rpc;
+  if(req.params.report==="statement"){rpc="supplier_account_statement";args.p_supplier=req.query.supplierId?requireUuid(req.query.supplierId,"Supplier ID"):null;args.p_name=text(req.query.supplierName,150);}
+  else if(req.params.report==="forecast")rpc="supplier_cash_forecast";else throw apiError("Unknown report");
+  const {data,error}=await getSupabaseAdmin().rpc(rpc,args);financeError(error);return res.json({success:true,data:{...data,pagination:paginationPayload(p,Number(data.total)||0)}});
+}catch(error){next(error);}}
+
 async function deletePurchaseInvoice(req, res, next) {
   try {
     const id = requireUuid(req.params.invoiceId, "Invoice ID");
@@ -415,6 +528,9 @@ async function deletePurchaseInvoice(req, res, next) {
 }
 
 module.exports = {
+  financeAction,getInvoiceFinance,financeReport,
+  amendPostedInvoice, listInvoiceAmendments, listSupplierPaymentQueue,
+  recordSupplierPayment,
   getPurchaseMeta, searchPurchaseProducts, searchSuppliers, createSupplier,
   quickCreatePurchaseProduct, listPurchaseInvoices, createPurchaseInvoice,
   getPurchaseInvoice, updatePurchaseInvoice, postPurchaseInvoice,

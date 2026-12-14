@@ -11,7 +11,7 @@ const PRODUCT_UNITS = Object.freeze([
 
 const MOVEMENT_TYPES = Object.freeze([
   "opening_stock", "adjustment_in", "adjustment_out", "sale",
-  "sale_void", "receipt", "purchase_void", "transfer_reserved",
+  "sale_void", "receipt", "purchase_void", "invoice_amendment", "supplier_return", "transfer_reserved",
   "transfer_reservation_released", "transfer_out", "transfer_in",
   "conversion_out", "conversion_in",
 ]);

@@ -39,7 +39,7 @@ let searchTimer = null;
 let catalogAbortController = null;
 let catalogRequestNumber = 0;
 
-const SEARCH_DELAY_MS = 180;
+const SEARCH_DELAY_MS = 120;
 
 const currencyFormatter = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -398,7 +398,7 @@ async function loadLocations() {
   }
 }
 
-async function loadCatalog({ autoAddExactCode = true } = {}) {
+async function loadCatalog({ autoAddExactCode = false } = {}) {
   if (!state.locationId || !elements.productSearch) {
     return;
   }
@@ -410,6 +410,8 @@ async function loadCatalog({ autoAddExactCode = true } = {}) {
       catalogAbortController.abort();
       catalogAbortController = null;
     }
+    catalogRequestNumber += 1;
+    setLoadingProducts(false);
 
     state.products = [];
     state.category = "all";
@@ -450,22 +452,11 @@ async function loadCatalog({ autoAddExactCode = true } = {}) {
     renderProducts();
 
     if (autoAddExactCode) {
-      const normalisedQuery = query.toLowerCase();
-      const exactProduct = state.products.find((product) => {
-        const barcodes = Array.isArray(product.barcodes)
-          ? product.barcodes
-          : product.barcode
-            ? [product.barcode]
-            : [];
-
-        return (
-          barcodes.some(
-            (barcode) =>
-              String(barcode || "").trim().toLowerCase() === normalisedQuery,
-          ) ||
-          String(product.sku || "").trim().toLowerCase() === normalisedQuery
-        );
-      });
+      // Only explicit Enter (scanner terminator) can auto-add an unambiguous code.
+      const exactProduct = state.products.find(product => product.exactCode && product.exactCodeCount === 1);
+      if (state.products.some(product => product.exactCodeCount > 1)) {
+        showToast("Multiple products share this code. Select the correct product.", "error");
+      }
 
       if (exactProduct) {
         if (numberValue(exactProduct.quantityInStock) <= 0) {
@@ -477,7 +468,7 @@ async function loadCatalog({ autoAddExactCode = true } = {}) {
       }
     }
   } catch (error) {
-    if (error?.name === "AbortError") {
+    if (error?.name === "AbortError" || requestNumber !== catalogRequestNumber) {
       return;
     }
 
@@ -1214,6 +1205,7 @@ function bindEvents() {
       clearCart({ preserveFeedback: true });
     }
 
+    window.clearTimeout(searchTimer);
     state.locationId = nextLocationId;
     state.category = "all";
     state.products = [];
@@ -1235,8 +1227,10 @@ function bindEvents() {
     catalogRequestNumber += 1;
     const query = event.currentTarget.value.trim();
 
+    state.products = [];
+    state.category = "all";
     if (!query) {
-      state.products = [];
+      setLoadingProducts(false);
       renderProducts();
       return;
     }
@@ -1249,6 +1243,13 @@ function bindEvents() {
     searchTimer = window.setTimeout(() => {
       loadCatalog();
     }, SEARCH_DELAY_MS);
+  });
+
+  on(elements.productSearch, "keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.repeat) return;
+    event.preventDefault();
+    window.clearTimeout(searchTimer);
+    loadCatalog({ autoAddExactCode: true });
   });
 
   on(elements.categoryStrip, "click", (event) => {

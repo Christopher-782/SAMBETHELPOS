@@ -393,13 +393,8 @@ async function listProductHistory(req, res, next) {
 
 async function searchTransferProducts(req, res, next) {
   try {
-    const locationId = requireUuid(req.query.locationId, "Location ID");
-    if (!userCanAccessLocation(req.user, locationId)) throw apiError("You do not have access to this location.", 403);
-    const q = text(req.query.q, 150, true, "Search");
-    const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase.rpc("pos_catalog", { p_location_id: locationId, p_query: q, p_limit: 100 });
-    throwIfSupabaseError(error, "Search transfer products");
-    const products = (data || []).map((row) => ({ productId: row.id, _id: row.id, name: row.name, sku: row.sku, category: row.category, brand: row.brand || "", unit: row.unit, sellingPrice: num(row.selling_price), availableQuantity: num(row.available_quantity), quantityInStock: num(row.available_quantity) }));
+    const { rows } = await require('../utils/productLookup').lookupProducts(req.user, req.query.locationId, req.query.q);
+    const products = rows.map((row) => ({ productId: row.id, _id: row.id, name: row.name, sku: row.sku, category: row.category, brand: row.brand || "", unit: row.unit, sellingPrice: num(row.selling_price), availableQuantity: num(row.available_quantity), quantityInStock: num(row.available_quantity) }));
     return res.status(200).json({ success: true, data: { products } });
   } catch (error) { next(error); }
 }

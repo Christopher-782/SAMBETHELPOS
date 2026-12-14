@@ -51,21 +51,8 @@ async function getConversionMeta(req, res, next) {
 
 async function searchConversionProducts(req, res, next) {
   try {
-    const locationId = requireUuid(req.query.locationId, "Location ID");
-    await locationScope(req.user, locationId);
-    const q = String(req.query.q || "").trim().replaceAll(",", " ");
-    if (q.length < 2) return res.json({ success: true, data: { products: [] } });
-    const supabase = getSupabaseAdmin();
-    const { data: barcodeRows, error: barcodeError } = await supabase.from("product_barcodes").select("product_id").ilike("barcode", `%${q}%`).limit(100);
-    throwIfSupabaseError(barcodeError, "Search product barcodes");
-    const ids = (barcodeRows || []).map((row) => row.product_id);
-    const clauses = [`name.ilike.%${q}%`, `sku.ilike.%${q}%`];
-    if (ids.length) clauses.push(`id.in.(${ids.join(",")})`);
-    const { data: products, error } = await supabase.from("products")
-      .select("id,name,sku,category,brand,unit,cost_price,selling_price,image_url,product_barcodes(barcode,is_primary),stocks(id,product_id,location_id,quantity_in_stock,reserved_quantity,available_quantity,average_cost,reorder_level)")
-      .eq("is_active", true).eq("stocks.location_id", locationId).or(clauses.join(",")).order("name").limit(50);
-    throwIfSupabaseError(error, "Search conversion products");
-    const result = (products || []).map((row) => productAtLocation(row, row.stocks?.[0] || null));
+    const { rows } = await require('../utils/productLookup').lookupProducts(req.user, req.query.locationId, req.query.q, 'catalog');
+    const result = rows.map(row => productAtLocation(row, row.stock_id ? { ...row, id: row.stock_id, product_id: row.id, location_id: req.query.locationId } : null));
     return res.json({ success: true, data: { products: result } });
   } catch (error) { next(error); }
 }

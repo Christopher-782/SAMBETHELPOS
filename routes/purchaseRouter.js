@@ -1,5 +1,7 @@
 const express = require("express");
 const {
+  amendPostedInvoice, listInvoiceAmendments, listSupplierPaymentQueue,
+  recordSupplierPayment, financeAction, getInvoiceFinance, financeReport,
   getPurchaseMeta,
   searchPurchaseProducts,
   searchSuppliers,
@@ -25,9 +27,16 @@ router.get("/suppliers/search", searchSuppliers);
 router.post("/suppliers", createSupplier);
 router.get("/", listPurchaseInvoices);
 router.post("/", createPurchaseInvoice);
+router.get("/payment-centre", listSupplierPaymentQueue);
+router.get("/finance/report/:report", financeReport);
+router.get("/:invoiceId/finance", getInvoiceFinance);
+router.post("/:invoiceId/finance", financeAction);
+router.get("/:invoiceId/amendments", listInvoiceAmendments);
+router.post("/:invoiceId/amendments", amendPostedInvoice);
 router.get("/:invoiceId", getPurchaseInvoice);
 router.patch("/:invoiceId", updatePurchaseInvoice);
 router.delete("/:invoiceId", deletePurchaseInvoice);
+router.post("/:invoiceId/payments", recordSupplierPayment);
 router.post("/:invoiceId/post", postPurchaseInvoice);
 router.post("/:invoiceId/void", voidPurchaseInvoice);
 

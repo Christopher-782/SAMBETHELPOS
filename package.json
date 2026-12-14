@@ -1,6 +1,6 @@
 {
   "name": "sambethelpos",
-  "version": "3.0.0-supabase-full",
+  "version": "3.1.10",
   "description": "Sambethel multi-location POS rebuilt on Supabase PostgreSQL with complete operational modules",
   "main": "server.js",
   "scripts": {
@@ -16,7 +16,9 @@
     "supabase:phase1:validate": "node scripts/validatePhase1Security.js",
     "supabase:phase2-reliability:validate": "node scripts/validatePhase2Reliability.js",
     "worker:imports": "node workers/productImportWorker.js",
-    "security:password-policy:validate": "node scripts/validateSixCharacterPasswordPolicy.js"
+    "security:password-policy:validate": "node scripts/validateSixCharacterPasswordPolicy.js",
+    "test:invoice": "node --test tests/invoice-*.test.js",
+    "test:lookup": "node --test tests/product-lookup.test.js"
   },
   "keywords": [],
   "author": "",

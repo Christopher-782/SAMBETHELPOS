@@ -346,7 +346,14 @@
         };
   }
 
+  function cancelConversionSearch(type) {
+    clearTimeout(state.searchTimers[type]);
+    state.searchControllers[type]?.abort();
+    state.searchControllers[type] = null;
+  }
+
   async function runProductSearch(type) {
+    cancelConversionSearch(type);
     const { input, results } = resultElements(type);
     const q = String(input.value || "").trim();
     const locationId = selectedLocationId();
@@ -357,15 +364,15 @@
       results.hidden = false;
       return;
     }
-    if (q.length < 2) {
+    if (!q) {
       results.hidden = true;
       results.innerHTML = "";
       return;
     }
 
-    state.searchControllers[type]?.abort();
     const controller = new AbortController();
     state.searchControllers[type] = controller;
+    const isCurrent = () => state.searchControllers[type] === controller && !controller.signal.aborted && selectedLocationId() === locationId && String(input.value || "").trim() === q;
     results.innerHTML =
       '<div class="conversion-search-message">Searching products…</div>';
     results.hidden = false;
@@ -375,6 +382,7 @@
       const data = await request(`${API.products}?${params}`, {
         signal: controller.signal,
       });
+      if (!isCurrent()) return;
       const products = Array.isArray(data.products) ? data.products : [];
       if (!products.length) {
         results.innerHTML =
@@ -391,14 +399,17 @@
         });
       });
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (error.name === "AbortError" || !isCurrent()) return;
       results.innerHTML = `<div class="conversion-search-message">${escapeHtml(error.message)}</div>`;
     }
   }
 
   function scheduleProductSearch(type) {
-    clearTimeout(state.searchTimers[type]);
-    state.searchTimers[type] = setTimeout(() => runProductSearch(type), 260);
+    cancelConversionSearch(type);
+    const { results } = resultElements(type);
+    results.hidden = true;
+    results.innerHTML = "";
+    state.searchTimers[type] = setTimeout(() => runProductSearch(type), 120);
   }
 
   function selectedProductMarkup(product, type) {
@@ -407,6 +418,7 @@
 
   function selectProduct(type, product) {
     if (!product) return;
+    cancelConversionSearch(type);
     if (type === "carton") {
       state.selectedCartonProduct = product;
       elements.selectedCarton.innerHTML = selectedProductMarkup(product, type);
@@ -444,6 +456,8 @@
   }
 
   function resetRuleForm() {
+    cancelConversionSearch("carton");
+    cancelConversionSearch("piece");
     state.selectedCartonProduct = null;
     state.selectedPieceProduct = null;
     elements.ruleForm.reset();
@@ -795,6 +809,8 @@
   }
 
   async function handleLocationChange() {
+    cancelConversionSearch("carton");
+    cancelConversionSearch("piece");
     hideError();
     state.selectedCartonProduct = null;
     state.selectedPieceProduct = null;

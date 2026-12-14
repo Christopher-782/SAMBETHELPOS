@@ -1,3 +1,5 @@
+> **Version 3.1:** For this invoice upgrade use `UPGRADE-3.1-INVOICE-INTELLIGENCE.md` first. The installation instructions below describe the older baseline; do not rerun older operational SQL on an existing 3.0 database.
+
 # SAMBETHELPOS — Supabase Full Functionality
 
 This is the cumulative Supabase-first application build. It replaces the Phase 2 placeholder routes and connects the existing SAMBETHELPOS interface to Supabase PostgreSQL.

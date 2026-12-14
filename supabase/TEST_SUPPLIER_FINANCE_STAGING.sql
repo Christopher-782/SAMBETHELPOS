@@ -1,0 +1,52 @@
+-- STAGING ONLY. Requires one active Auth-linked director. Roll back fixtures.
+begin;
+do $$
+declare actor uuid; loc uuid:=gen_random_uuid(); prod uuid:=gen_random_uuid(); prod2 uuid:=gen_random_uuid(); token text:=replace(gen_random_uuid()::text,'-',''); inv uuid; item uuid; req uuid:=gen_random_uuid(); note_req uuid:=gen_random_uuid(); pay uuid; r jsonb; blocked boolean; version_at timestamptz;
+begin
+ select id into actor from public.app_users where role='director' and is_active and auth_user_id is not null order by id limit 1;
+ if actor is null then raise exception 'Staging test requires one active Auth-linked director';end if;
+ insert into public.locations(id,name,code,type,address) values(loc,'Finance fixture '||token,'FN-'||upper(left(token,12)),'Superstore','Staging only');
+ insert into public.products(id,name,sku,unit,cost_price,selling_price) values(prod,'Finance fixture '||token,'FN-'||token,'piece',100,150),(prod2,'Omitted fixture '||token,'FO-'||token,'piece',50,100);
+ r:=public.app_save_purchase_invoice_v2(null,jsonb_build_object('locationId',loc,'supplierName','Finance supplier '||token,'paymentTerm','delivery','paymentMethod','credit'),jsonb_build_array(jsonb_build_object('productId',prod,'productName','Finance fixture','sku','FN-'||token,'unit','piece','quantity',10,'unitCost',100)),actor,gen_random_uuid()::text);
+ inv:=(r->>'id')::uuid;perform public.post_purchase_invoice(inv,actor);
+ select id into item from public.purchase_invoice_items where invoice_id=inv and product_id=prod;
+ select updated_at into version_at from public.purchase_invoices where id=inv;
+ perform public.add_posted_invoice_line(inv,actor,gen_random_uuid(),version_at,jsonb_build_object('productId',prod2,'quantity',2,'unitCost',50,'reason','Omitted received product'));
+ r:=public.apply_supplier_note(inv,actor,note_req,jsonb_build_object('kind','return','itemId',item,'quantity',2,'amount',200,'reference','RET-'||token,'reason','Confirmed supplier return'));
+ r:=public.apply_supplier_note(inv,actor,note_req,jsonb_build_object('kind','return','itemId',item,'quantity',2,'amount',200,'reference','RET-'||token,'reason','Confirmed supplier return'));
+ if r->>'replay'<>'true' then raise exception 'Return replay failed';end if;
+ if not exists(select 1 from public.stocks where location_id=loc and product_id=prod and quantity_in_stock=8) or not exists(select 1 from public.invoice_item_performance where item_id=item and received_quantity=10 and sold_quantity=0 and remaining_quantity=8) then raise exception 'Return stock or sales changed incorrectly';end if;
+ perform public.apply_supplier_note(inv,actor,gen_random_uuid(),jsonb_build_object('kind','debit','amount',50,'reference','DEB-'||token,'reason','Agreed supplier charge'));
+ if not exists(select 1 from public.purchase_invoices where id=inv and total_amount=950 and supplier_adjustment=-150) then raise exception 'Incorrect adjusted total';end if;
+ blocked:=false;begin perform public.supplier_payment_action(inv,actor,'request',req,'{"amount":100}');exception when raise_exception then blocked:=true;end;if not blocked then raise exception 'Retired payment request was accepted';end if;
+ r:=public.record_supplier_invoice_payment(inv,100,'cash','PAY-'||token,actor);pay:=(r->>'id')::uuid;
+ r:=public.record_supplier_invoice_payment(inv,100,'cash','PAY-'||token,actor);
+ if r->>'replay'<>'true' or (r->>'id')::uuid<>pay then raise exception 'Payment replay failed';end if;
+ if not exists(select 1 from public.purchase_invoices where id=inv and amount_paid=100 and payment_status='partial') then raise exception 'Partial payment or balance incorrect';end if;
+ r:=public.supplier_account_statement(array[loc],actor,null,'Finance supplier '||token,1,25);
+ if (r->'summary'->>'balance')::numeric<>850 or (r->'summary'->>'paid')::numeric<>100 then raise exception 'Statement did not update after partial payment';end if;
+ blocked:=false;begin perform public.record_supplier_invoice_payment(inv,851,'cash','OVER-'||token,actor);exception when raise_exception then blocked:=true;end;if not blocked then raise exception 'Overpayment accepted';end if;
+ r:=public.record_supplier_invoice_payment(inv,850,'bank_transfer','FULL-'||token,actor);
+ if not exists(select 1 from public.purchase_invoices where id=inv and amount_paid=950 and payment_status='paid') then raise exception 'Full payment status incorrect';end if;
+ if not exists(select 1 from public.invoice_monitoring where id=inv and eligibility='paid') then raise exception 'Paid eligibility incorrect';end if;
+ r:=public.supplier_account_statement(array[loc],actor,null,'Finance supplier '||token,1,25);
+ if (r->'summary'->>'balance')::numeric<>0 or (r->'summary'->>'paid')::numeric<>950 then raise exception 'Full payment not reflected in statement';end if;
+ r:=public.supplier_cash_forecast(array[loc],actor,1,25);
+ if (r->'summary'->>'outstanding')::numeric<>0 then raise exception 'Paid invoice still in forecast';end if;
+ perform public.supplier_payment_action(inv,actor,'reverse',pay,jsonb_build_object('reference','REV-'||token,'reason','Confirmed payment record error'));
+ select id into pay from public.supplier_invoice_payments where invoice_id=inv and reference='FULL-'||token;
+ perform public.supplier_payment_action(inv,actor,'reverse',pay,jsonb_build_object('reference','REV2-'||token,'reason','Confirmed payment record error'));
+ blocked:=false;begin perform public.record_supplier_invoice_payment(inv,850,'bank_transfer','FULL-'||token,actor);exception when raise_exception then blocked:=true;end;if not blocked then raise exception 'Reversed reference accepted';end if;
+ if not exists(select 1 from public.purchase_invoices where id=inv and amount_paid=0) then raise exception 'Reversal not reflected';end if;
+ r:=public.supplier_account_statement(array[loc],actor,null,'Finance supplier '||token,1,25);
+ if (r->'summary'->>'balance')::numeric<>950 then raise exception 'Statement balance incorrect';end if;
+ r:=public.supplier_cash_forecast(array[loc],actor,1,25);
+ if (r->'summary'->>'dueNow')::numeric<>950 then raise exception 'Forecast due total incorrect';end if;
+
+ r:=public.app_save_purchase_invoice_v2(null,jsonb_build_object('locationId',loc,'supplierName','Threshold fixture '||token,'paymentTerm','sales70','paymentMethod','credit'),jsonb_build_array(jsonb_build_object('productId',prod,'productName','Finance fixture','sku','FN-'||token,'unit','piece','quantity',5,'unitCost',100)),actor,gen_random_uuid()::text);
+ inv:=(r->>'id')::uuid;perform public.post_purchase_invoice(inv,actor);
+ blocked:=false;begin perform public.record_supplier_invoice_payment(inv,100,'cash','EARLY-'||token,actor);exception when raise_exception then blocked:=true;end;if not blocked then raise exception 'Premature payment accepted';end if;
+ if exists(select 1 from public.stocks s where s.location_id=loc and s.quantity_in_stock<>(select coalesce(sum(l.quantity),0) from public.invoice_stock_lots l where l.location_id=s.location_id and l.product_id=s.product_id)) then raise exception 'Stock reconciliation failed';end if;
+ raise notice 'PASS: omitted line, supplier return/replay, debit note, direct partial/full payment, retired workflow, payment/replay, overpayment protection, reversal, statement, forecast and stock reconciliation';
+end $$;
+rollback;

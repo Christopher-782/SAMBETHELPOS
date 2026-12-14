@@ -728,7 +728,15 @@
     }
   }
 
+  function cancelTransferSearch() {
+    clearTimeout(state.searchTimer);
+    state.productSearchController?.abort();
+    state.productSearchController = null;
+    elements.transferProductLoading.hidden = true;
+  }
+
   function resetTransferForm() {
+    cancelTransferSearch();
     elements.transferForm.reset();
     elements.transferId.value = "";
     elements.transferModalTitle.textContent = "New transfer";
@@ -750,6 +758,7 @@
   }
 
   async function searchProducts() {
+    cancelTransferSearch();
     const sourceId = elements.transferSource.value;
     const query = elements.transferProductSearch.value.trim();
     elements.transferProductResults.innerHTML = "";
@@ -763,15 +772,17 @@
     }
     if (!query) return;
 
-    state.productSearchController?.abort();
-    state.productSearchController = new AbortController();
+    const controller = new AbortController();
+    state.productSearchController = controller;
+    const isCurrent = () => state.productSearchController === controller && !controller.signal.aborted && elements.transferSource.value === sourceId && elements.transferProductSearch.value.trim() === query;
     elements.transferProductLoading.hidden = false;
 
     try {
       const params = new URLSearchParams({ locationId: sourceId, q: query });
       const data = await request(`${API.productSearch}?${params}`, {
-        signal: state.productSearchController.signal,
+        signal: controller.signal,
       });
+      if (!isCurrent()) return;
       const products = Array.isArray(data.products) ? data.products : [];
       elements.transferProductResults.innerHTML = products.length
         ? products
@@ -784,11 +795,11 @@
             .join("")
         : '<div class="inventory-empty-state" style="min-height:90px"><strong>No available product found</strong><span>Try another name, SKU or barcode.</span></div>';
     } catch (error) {
-      if (error.name !== "AbortError") {
+      if (error.name !== "AbortError" && isCurrent()) {
         elements.transferProductResults.innerHTML = `<div class="inventory-empty-state" style="min-height:90px"><span>${escapeHtml(error.message)}</span></div>`;
       }
     } finally {
-      elements.transferProductLoading.hidden = true;
+      if (isCurrent()) elements.transferProductLoading.hidden = true;
     }
   }
 
@@ -1094,6 +1105,7 @@
     });
 
     elements.transferSource.addEventListener("change", () => {
+      cancelTransferSearch();
       if (!elements.transferId.value) state.transferCart.clear();
       removeSourceFromDestinations();
       renderTransferLines();
@@ -1102,14 +1114,14 @@
     });
 
     elements.transferProductSearch.addEventListener("input", () => {
-      clearTimeout(state.searchTimer);
+      cancelTransferSearch();
       elements.transferProductResults.innerHTML = "";
       if (elements.transferProductSearch.value.trim()) {
         elements.transferProductLoading.hidden = false;
       } else {
         elements.transferProductLoading.hidden = true;
       }
-      state.searchTimer = setTimeout(searchProducts, 180);
+      state.searchTimer = setTimeout(searchProducts, 120);
     });
 
     elements.transferProductResults.addEventListener("click", (event) => {

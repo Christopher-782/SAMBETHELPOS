@@ -1,7 +1,6 @@
 "use strict";
 
-const { getSupabaseAdmin, throwIfSupabaseError } = require("../config/supabase");
-const { userCanAccessLocation, getAccessibleLocations, isUuid } = require("../utils/locationAccess");
+const { lookupProducts } = require("../utils/productLookup");
 
 function serialiseCurrentUser(user) {
   return {
@@ -24,49 +23,16 @@ function getPosSession(req, res) {
 
 async function getPosCatalog(req, res, next) {
   try {
-    const locationId = String(req.query.locationId || "").trim();
-    const search = String(req.query.q || "").trim();
-    if (!isUuid(locationId)) return res.status(400).json({ success: false, message: "A valid location ID is required." });
-    if (!userCanAccessLocation(req.user, locationId)) return res.status(403).json({ success: false, message: "You do not have access to this location." });
-
-    const locations = await getAccessibleLocations(req.user);
-    const location = locations.find((item) => String(item._id || item.id) === locationId);
-    if (!location) return res.status(404).json({ success: false, message: "Location unavailable." });
-    if (!search) return res.status(200).json({ success: true, data: { location, products: [], count: 0 } });
-
-    const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase.rpc("pos_catalog", {
-      p_location_id: locationId,
-      p_query: search,
-      p_limit: 100,
-    });
-    throwIfSupabaseError(error, "Search POS catalogue");
-
-    const productIds = (data || []).map((row) => row.id);
-    let barcodeRows = [];
-    if (productIds.length) {
-      const response = await supabase
-        .from("product_barcodes")
-        .select("product_id,barcode,is_primary,created_at")
-        .in("product_id", productIds)
-        .order("is_primary", { ascending: false })
-        .order("created_at");
-      throwIfSupabaseError(response.error, "Load POS barcodes");
-      barcodeRows = response.data || [];
-    }
-    const barcodeMap = barcodeRows.reduce((map, row) => {
-      if (!map.has(row.product_id)) map.set(row.product_id, []);
-      map.get(row.product_id).push(row.barcode);
-      return map;
-    }, new Map());
-
-    const products = (data || []).map((row) => ({
+    const { location, rows } = await lookupProducts(req.user, req.query.locationId, req.query.q);
+    const products = rows.map((row) => ({
       productId: row.id,
       _id: row.id,
       name: row.name,
       sku: row.sku,
-      barcode: row.primary_barcode || barcodeMap.get(row.id)?.[0] || "",
-      barcodes: barcodeMap.get(row.id) || (row.primary_barcode ? [row.primary_barcode] : []),
+      barcode: row.barcodes?.[0] || "",
+      barcodes: row.barcodes || [],
+      exactCode: row.exact_code === true,
+      exactCodeCount: Number(row.exact_code_count),
       category: row.category || "Uncategorised",
       brand: row.brand || "",
       unit: row.unit || "piece",

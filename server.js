@@ -45,6 +45,7 @@ const {
   productionEnvironmentCheck,
 } = require("./middleware/security");
 const { auditAuthenticatedMutations } = require("./middleware/audit");
+const { notifyInvoiceMonitoring } = require("./middleware/invoiceMonitoring");
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -325,6 +326,7 @@ app.use(
   apiRateLimit,
   requirePermission(PERMISSIONS.POS_USE),
   enforceLocationBoundary,
+  notifyInvoiceMonitoring,
   posRouter,
 );
 app.use(
@@ -333,6 +335,7 @@ app.use(
   apiRateLimit,
   enforceLocationBoundary,
   auditAuthenticatedMutations,
+  notifyInvoiceMonitoring,
   salesRouter,
 );
 app.use(
@@ -342,6 +345,7 @@ app.use(
   requirePermission(PERMISSIONS.INVENTORY_MANAGE),
   enforceLocationBoundary,
   auditAuthenticatedMutations,
+  notifyInvoiceMonitoring,
   inventoryRouter,
 );
 app.use(
@@ -351,6 +355,7 @@ app.use(
   requirePermission(PERMISSIONS.PURCHASES_MANAGE),
   enforceLocationBoundary,
   auditAuthenticatedMutations,
+  notifyInvoiceMonitoring,
   purchaseRouter,
 );
 app.use(
